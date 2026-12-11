@@ -192,6 +192,28 @@ section.tool{padding-block:0 64px}
 .pkg-lines b,.pkg-total b{font-variant-numeric:tabular-nums}
 .pkg-total{display:flex;justify-content:space-between;align-items:baseline}
 .pkg-total b{font:700 1.5rem var(--display)}
+
+.seg{display:inline-flex;justify-self:start;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink2);font:600 .88rem var(--body);padding:0 16px;min-height:38px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(14,22,48,.18)}
+.seg button:focus-visible,.lf select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.dates3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dates3[hidden],.dates[hidden]{display:none}
+.lf select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:44px;width:100%}
+.budl{display:grid;gap:4px;font-size:.85rem;color:var(--ink2)}
+.budl small{font-weight:400}
+.sharebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink2);font-size:.95rem}
+.cta.sm{min-height:40px;padding:0 16px;font-size:.9rem}
+.scan{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.srow.top{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.srow.dim{background:transparent;color:var(--ink2)}
+.srow b{display:block}
+.srow small{color:var(--ink2)}
+.srt{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.srt b{font:700 1.15rem var(--display)}
+.bar .track .cap{top:0;bottom:0;background:var(--ink);opacity:.7}
+@media (max-width:560px){.dates3{grid-template-columns:1fr}.srow{grid-template-columns:minmax(0,1fr) auto}.srow .cta{grid-column:1/-1;justify-content:center}}
 </style>
 </head>
 <body>
@@ -210,10 +232,20 @@ section.tool{padding-block:0 64px}
         <div class="lcols" aria-hidden="true"><span>Da dove partono</span><span>Persone</span></div>
         <div id="lrows" class="lrows"></div>
         <button type="button" class="addbtn" id="ladd">+ Aggiungi un'altra città</button>
-        <div class="dates">
+        <div class="seg" role="group" aria-label="Tipo di date">
+          <button type="button" id="sfix" aria-pressed="true">Date fisse</button>
+          <button type="button" id="sflex" aria-pressed="false">Date flessibili</button>
+        </div>
+        <div class="dates" id="dfix">
           <label>Andata<input type="date" id="ld1" required></label>
           <label>Ritorno<input type="date" id="ld2" required></label>
         </div>
+        <div class="dates3" id="dflex" hidden>
+          <label>Prossimi<select id="fmon"><option value="1">1 mese</option><option value="2" selected>2 mesi</option><option value="3">3 mesi</option></select></label>
+          <label>Partenza<select id="fdow"><option value="4">Giovedì</option><option value="5" selected>Venerdì</option><option value="6">Sabato</option></select></label>
+          <label>Durata<select id="fnig"><option value="2">2 notti</option><option value="3" selected>3 notti</option><option value="4">4 notti</option><option value="7">7 notti</option></select></label>
+        </div>
+        <label class="budl">Tetto di spesa per persona <small>voli, facoltativo</small><input type="number" id="lbud" min="1" inputmode="numeric" placeholder="Es. 150 €"></label>
         <button class="cta big" id="lgo" type="submit">Confronta le mete</button>
         <p class="fine">Prezzi reali dei voli, andata e ritorno. Gratis e senza registrazione.</p>
         <p id="lerr" class="lerr" role="alert" hidden></p>
@@ -275,6 +307,7 @@ let cities=[], byName=new Map();
 const dl=document.createElement("datalist"); dl.id="lcities"; document.body.appendChild(dl);
 fetch("/api/airports?all=1").then(r=>r.json()).then(l=>{
   cities=l; l.forEach(c=>{byName.set(c.city.toLowerCase(),c); const o=document.createElement("option"); o.value=c.city; o.label=c.country; dl.appendChild(o);});
+  setTimeout(()=>{ if(typeof restore==="function") restore(); },0);
 }).catch(()=>{});
 const rows=$("lrows");
 function recolor(){[...rows.children].forEach((r,i)=>r.querySelector(".dotc").style.background=COL[i]);}
@@ -358,6 +391,10 @@ $("ladd").onclick=()=>addRow();
 const iso=d=>d.toISOString().slice(0,10);
 const t=new Date(); t.setDate(t.getDate()+60); $("ld1").value=iso(t); t.setDate(t.getDate()+3); $("ld2").value=iso(t);
 $("ld1").min=iso(new Date());
+let flex=false, scanSeq=0;
+const goLabel=()=>flex?"Trova le date più economiche":"Confronta le mete";
+function setFlex(v){flex=v;$("sfix").setAttribute("aria-pressed",String(!v));$("sflex").setAttribute("aria-pressed",String(v));$("dfix").hidden=v;$("dflex").hidden=!v;$("lgo").textContent=goLabel();}
+$("sfix").onclick=()=>setFlex(false); $("sflex").onclick=()=>setFlex(true);
 function err(m){ const e=$("lerr"); e.textContent=m||""; e.hidden=!m; }
 $("lf").addEventListener("submit",async ev=>{
   ev.preventDefault(); err("");
@@ -365,19 +402,83 @@ $("lf").addEventListener("submit",async ev=>{
   const miss=grp.find(g=>!byName.get(g.name.toLowerCase()));
   if(miss) return err(miss.name?`Non trovo "${miss.name}". Scegli una città dalla lista.`:"Scegli una città per ogni gruppo.");
   if(new Set(grp.map(g=>g.name.toLowerCase())).size<grp.length) return err("Le città di partenza devono essere diverse.");
+  const cap=Math.max(0,parseInt($("lbud").value)||0);
+  if(flex) return runFlex(grp,cap);
   const d1=$("ld1").value,d2=$("ld2").value;
   if(!d1||!d2||d2<=d1) return err("Controlla le date: il ritorno deve essere dopo l'andata.");
   const nights=Math.round((new Date(d2)-new Date(d1))/864e5), N=grp.reduce((s,g)=>s+g.k,0);
-  const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
+  scanSeq++; const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
   $("lout").innerHTML='<p class="lnote">Sto confrontando le città con i voli reali. Può richiedere fino a un minuto.</p>';
   try{
     const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
       body:JSON.stringify({origins:grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6)),departDate:d1,returnDate:d2,limit:10,lang:"it"})});
     const j=await r.json();
     if(!r.ok) throw new Error(j.error||"Errore");
-    paint(j,grp,N,nights,d1,d2);
+    paint(j,grp,N,nights,d1,d2,cap); shareState(grp,d1,d2,cap);
   }catch(e){ $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
-  finally{ go.disabled=false; go.textContent="Confronta le mete"; }
+  finally{ go.disabled=false; go.textContent=goLabel(); }
+});
+
+
+function shareState(grp,d1,d2,cap){
+  const q=new URLSearchParams({o:grp.map(g=>g.name+":"+g.k).join("~"),d:d1,r:d2}); if(cap) q.set("g",cap);
+  try{history.replaceState(null,"","?"+q);}catch(e){}
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  try{await navigator.clipboard.writeText(location.href); b.textContent="Link copiato";}catch(x){window.prompt("Copia il link del report:",location.href);}
+  setTimeout(()=>{b.textContent="Copia link del report";},2200);
+});
+function restore(){
+  const q=new URLSearchParams(location.search), o=q.get("o");
+  if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(q.get("d")||"")||!/^\d{4}-\d{2}-\d{2}$/.test(q.get("r")||"")) return;
+  const list=o.split("~").slice(0,5).map(t=>{const i=t.lastIndexOf(":");return {n:t.slice(0,i),k:Math.min(200,Math.max(1,parseInt(t.slice(i+1))||1))};}).filter(x=>x.n&&byName.get(x.n.toLowerCase()));
+  if(list.length<2) return;
+  rows.innerHTML=""; list.forEach(x=>addRow(x.n,x.k)); recolor(); sum();
+  $("ld1").value=q.get("d"); $("ld2").value=q.get("r"); if(/^\d+$/.test(q.get("g")||"")) $("lbud").value=q.get("g");
+  paintMap(false); $("lf").requestSubmit();
+}
+const isoD=d=>d.toISOString().slice(0,10);
+const addD=(b,n)=>{const d=new Date(b+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return isoD(d);};
+const dayFmt=d=>new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+async function runFlex(grp,cap){
+  const months=+$("fmon").value,dow=+$("fdow").value,nn=+$("fnig").value,N=grp.reduce((t,g)=>t+g.k,0);
+  const today=isoD(new Date()),end=addD(today,30*months),dates=[];
+  for(let d=addD(today,3);d<=end&&dates.length<8;d=addD(d,1)) if(new Date(d+"T00:00:00Z").getUTCDay()===dow) dates.push([d,addD(d,nn)]);
+  if(!dates.length) return err("Nessuna data nel periodo scelto.");
+  const my=++scanSeq, items=dates.map(([d,r])=>({d,r,st:"wait",best:null})), go=$("lgo");
+  go.disabled=true; go.textContent="Cerco le date…"; cur=null; paintMap(true); $("lcap").textContent="";
+  const origins=grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6));
+  const draw=()=>{
+    const done=items.filter(x=>x.st==="ok"||x.st==="none"||x.st==="err").length;
+    const ok=items.filter(x=>x.st==="ok").sort((a,b)=>a.best.cost-b.best.cost), rest=items.filter(x=>x.st!=="ok");
+    const lo=ok.length?ok[0].best.cost:0, hi=ok.length?ok[ok.length-1].best.cost:0;
+    const row=(x,i)=>x.st==="ok"?`<div class="srow${i===0?" top":""}"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b><small>${esc(x.best.city)} · ${eur(x.best.cost/N)} a testa</small></div><div class="srt"><b>${eur(x.best.cost)}</b>${i===0?'<span class="tag ok">Più economica</span>':`<span class="tag nt">+${eur(x.best.cost-lo)}</span>`}</div><button type="button" class="cta ghost sm" data-pick="${x.d}|${x.r}">Vedi le mete</button></div>`
+      :`<div class="srow dim"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b></div><div class="srt"><small>${x.st==="wait"||x.st==="run"?"In attesa…":x.st==="none"?"Nessun volo per tutti":"Errore, riprova"}</small></div></div>`;
+    $("lout").innerHTML=`<div class="sharebar"><span>${done<items.length?`Ho controllato ${done} date su ${items.length}…`:`Date più economiche per ${N} persone${hi>lo?`: scegliendo la prima risparmi ${eur(hi-lo)} rispetto alla più cara`:""}`}</span></div><div class="scan">${ok.map(row).join("")}${rest.map(x=>row(x,-1)).join("")}</div>`;
+  };
+  draw();
+  let next=0, fails=0;
+  const worker=async()=>{
+    while(my===scanSeq&&next<items.length&&fails<3){
+      const it=items[next++]; it.st="run";
+      try{
+        const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({origins,departDate:it.d,returnDate:it.r,maxCandidates:4,limit:6,lang:"it"})});
+        const j=await r.json(); if(!r.ok) throw new Error(j.error||"Errore");
+        const c=(j.results||[]).map(x=>{const T=x.travelers||[x.travelerA,x.travelerB];return {city:x.destination.city,cost:T.reduce((t,l,i)=>t+l.price*grp[i].k,0),over:cap&&T.some(l=>l.price>cap)};}).filter(x=>!x.over).sort((a,b)=>a.cost-b.cost)[0];
+        it.best=c||null; it.st=c?"ok":"none"; fails=0;
+      }catch(e){it.st="err"; fails++;}
+      if(my===scanSeq) draw();
+    }
+  };
+  await Promise.all([worker(),worker()]);
+  if(my!==scanSeq) return;
+  items.forEach(x=>{if(x.st==="wait"||x.st==="run") x.st="err";});
+  draw(); go.disabled=false; go.textContent=goLabel();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-pick]"); if(!b) return;
+  const [a,r]=b.dataset.pick.split("|"); $("ld1").value=a; $("ld2").value=r; setFlex(false); $("lf").requestSubmit();
 });
 
 const TIERS=[["eco","Economico"],["std","Standard"],["comfort","Comfort"]];
@@ -407,27 +508,29 @@ document.addEventListener("change",e=>{
   const c=e.target.closest(".pkg [data-add]"); if(!c||!cur) return;
   const box=c.closest(".pkg"), i=+box.dataset.i, k=c.dataset.add; cur.add[i][k]=c.checked; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-add="${k}"]`).focus();
 });
-function paint(j,grp,N,nights,d1,d2){
+function paint(j,grp,N,nights,d1,d2,cap=0){
   const list=(j.results||[]).map(r=>{
     const T=r.travelers||[r.travelerA,r.travelerB];
     const flights=T.reduce((s,l,i)=>s+l.price*grp[i].k,0);
     const rooms=Math.ceil(N/2), std=r.destination.hotelNight||90;
     const eco=r.destination.hotelMin||Math.round(std*.6/5)*5;
     const hEco=eco*nights*rooms, hStd=std*nights*rooms;
-    return {r,T,flights,hEco,hStd,rooms};
-  }).sort((a,b)=>a.flights-b.flights).slice(0,5);
+    const over=cap?T.map((l,k)=>l.price>cap?grp[k].name:null).filter(Boolean):[];
+    return {r,T,flights,hEco,hStd,rooms,over};
+  }).sort((a,b)=>(a.over.length>0)-(b.over.length>0)||a.flights-b.flights).slice(0,5);
   if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
   cur={list,grp,N,nights,add:list.map(()=>({tier:"eco",hotel:true,car:false}))}; sel=0; worldMode=false;
-  $("lout").innerHTML=list.map((x,i)=>{
+  const within=list.filter(x=>!x.over.length).length;
+  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}</span><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></div>`+list.map((x,i)=>{
     const d=x.r.destination;
-    const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span></span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
+    const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span>${cap&&cap<maxP?`<span class="cap" style="left:${cap/maxP*100}%"></span>`:""}</span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
     const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">Volo da ${esc(grp[k].name)}<span class="sr"> (si apre in una nuova scheda)</span></a>`:"").join("");
     const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:"it"});
     return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
     <div class="bars">${bars}</div>
-    <div class="tags">${i===0?'<span class="tag ok">Voli più economici per il team</span>':`<span class="tag nt">+${eur(x.flights-best)} rispetto alla prima</span>`}<span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(ds)}</span></div>
+    <div class="tags">${i===0?'<span class="tag ok">Voli più economici per il team</span>':`<span class="tag nt">+${eur(x.flights-best)} rispetto alla prima</span>`}${cap?(x.over.length?`<span class="tag no">Sopra il tetto: ${x.over.map(esc).join(", ")}</span>`:`<span class="tag ok">Entro il tetto per tutti</span>`):""}<span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(ds)}</span></div>
     <div class="pkg" data-i="${i}">${pkgHtml(i,x)}</div>
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
   }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. Hotel e auto sono stime: il prezzo esatto lo vedi su Booking e Kayak con le stesse date.</p>`;
