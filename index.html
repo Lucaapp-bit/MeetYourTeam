@@ -36,7 +36,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;padding
 .logo{display:flex;align-items:center;gap:10px;font:700 1.15rem var(--display)}
 .logo i{display:inline-block;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--warm),var(--brand));position:relative}
 .logo i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--bg)}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-block:28px 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:center;padding-block:28px 40px}
 .hero .copy{display:grid;gap:22px}
 .cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font:600 1rem var(--body);text-decoration:none;border:0;cursor:pointer;width:max-content}
 .cta:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
@@ -125,21 +125,6 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
 .mdest{cursor:pointer}
 .lcap{color:var(--ink2);font-size:.95rem;min-height:1.6em;margin:8px 2px 0}
 .opt[data-i]{cursor:pointer}
-.meet{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(14,22,48,.35);display:grid;gap:14px}
-.meet-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.meet-head b{font:700 1.05rem var(--display)}
-.meet-head span{color:var(--ink2);font-size:.88rem}
-.meet-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.meet-list li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:var(--bg)}
-.meet-list b{display:block;line-height:1.2}
-.meet-list small,.meet-dest small{color:var(--ink2);font-size:.85rem}
-.av{position:relative;flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c);overflow:hidden;background:var(--c);display:grid;place-items:center}
-.av i{font:700 .95rem var(--display);font-style:normal;color:#fff;letter-spacing:.02em}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.meet-arrow{display:grid;place-items:center;color:var(--ink2)}
-.meet-dest{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--brand);color:var(--brand-ink)}
-.meet-dest small{color:inherit;opacity:.85;display:block}
-.meet-dest b{display:block;line-height:1.25}
 </style>
 </head>
 <body>
@@ -155,16 +140,6 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
         <a class="cta ghost" href="#prova">Richiedi un report su misura</a>
       </div>
     </div>
-    <aside class="meet" aria-label="Esempio: un team distribuito che sceglie dove incontrarsi">
-      <div class="meet-head"><b>Il vostro team</b><span>12 persone, 3 città</span></div>
-      <ul class="meet-list">
-        <li><span class="av" style="--c:var(--c1)"><i>MR</i><img src="people/1.jpg" alt="" onerror="this.remove()"></span><div><b>Milano</b><small>5 persone</small></div></li>
-        <li><span class="av" style="--c:var(--c2)"><i>EY</i><img src="people/2.jpg" alt="" onerror="this.remove()"></span><div><b>Istanbul</b><small>4 persone</small></div></li>
-        <li><span class="av" style="--c:var(--c3)"><i>SH</i><img src="people/3.jpg" alt="" onerror="this.remove()"></span><div><b>Londra</b><small>3 persone</small></div></li>
-      </ul>
-      <div class="meet-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14M6 12l6 6 6-6"/></svg></div>
-      <div class="meet-dest"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>La città che costa meno a tutti</b><small>Prezzi reali dei voli, per persona e per team</small></div></div>
-    </aside>
   </div>
 
   <section id="calcola">
