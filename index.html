@@ -176,6 +176,22 @@ section.tool{padding-block:0 64px}
   .offer{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){.hero h1{font-size:2rem}.dates{grid-template-columns:1fr}}
+
+.pkg{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;background:var(--bg)}
+.pkg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pkg-top b{font:700 1rem var(--display)}
+.lv{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lv button{border:0;background:transparent;color:var(--ink2);font:600 .85rem var(--body);padding:0 14px;min-height:36px;border-radius:999px;cursor:pointer}
+.lv button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.lv button:focus-visible,.pkg input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.pkg-lines{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pkg-lines li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}
+.pkg-lines label{display:flex;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap}
+.pkg-lines input{width:20px;height:20px;accent-color:var(--brand)}
+.pkg-lines small{color:var(--ink2)}
+.pkg-lines b,.pkg-total b{font-variant-numeric:tabular-nums}
+.pkg-total{display:flex;justify-content:space-between;align-items:baseline}
+.pkg-total b{font:700 1.5rem var(--display)}
 </style>
 </head>
 <body>
@@ -363,6 +379,34 @@ $("lf").addEventListener("submit",async ev=>{
   }catch(e){ $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
   finally{ go.disabled=false; go.textContent="Confronta le mete"; }
 });
+
+const TIERS=[["eco","Economico"],["std","Standard"],["comfort","Comfort"]];
+const MULT={eco:.6,std:1,comfort:1.7}, CARDAY={eco:30,std:45,comfort:75};
+function pkgCalc(x,a,N,nights){
+  const d=x.r.destination, rooms=Math.ceil(N/2), std=d.hotelNight||90;
+  const night=a.tier==="eco"&&d.hotelMin?d.hotelMin:Math.round(std*MULT[a.tier]/5)*5;
+  const cars=Math.max(1,Math.ceil(N/4)), days=nights+1;
+  const hotel=a.hotel?night*nights*rooms:0, car=a.car?cars*days*CARDAY[a.tier]:0;
+  return {rooms,cars,days,hotel,car,total:x.flights+hotel+car};
+}
+function pkgHtml(i,x){
+  const a=cur.add[i], c=pkgCalc(x,a,cur.N,cur.nights);
+  return `<div class="pkg-top"><b>Il tuo pacchetto</b><span class="lv" role="group" aria-label="Livello del pacchetto">${TIERS.map(([k,t])=>`<button type="button" data-tier="${k}" aria-pressed="${a.tier===k}">${t}</button>`).join("")}</span></div>
+  <ul class="pkg-lines">
+    <li><span>Voli, prezzi reali</span><b>${eur(x.flights)}</b></li>
+    <li><label><input type="checkbox" data-add="hotel" ${a.hotel?"checked":""}> Hotel <small>${c.rooms} camere doppie, ${cur.nights} notti</small></label><b>${a.hotel?eur(c.hotel):"—"}</b></li>
+    <li><label><input type="checkbox" data-add="car" ${a.car?"checked":""}> Auto <small>${c.cars} ${c.cars>1?"auto":"auto"} da 4 posti, ${c.days} giorni</small></label><b>${a.car?eur(c.car):"—"}</b></li>
+  </ul>
+  <div class="pkg-total"><span>Totale stimato${a.hotel||a.car?"":" (solo voli)"}</span><b>${eur(c.total)}</b></div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".pkg [data-tier]"); if(!t||!cur) return;
+  const box=t.closest(".pkg"), i=+box.dataset.i; cur.add[i].tier=t.dataset.tier; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-tier="${t.dataset.tier}"]`).focus();
+});
+document.addEventListener("change",e=>{
+  const c=e.target.closest(".pkg [data-add]"); if(!c||!cur) return;
+  const box=c.closest(".pkg"), i=+box.dataset.i, k=c.dataset.add; cur.add[i][k]=c.checked; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-add="${k}"]`).focus();
+});
 function paint(j,grp,N,nights,d1,d2){
   const list=(j.results||[]).map(r=>{
     const T=r.travelers||[r.travelerA,r.travelerB];
@@ -374,7 +418,7 @@ function paint(j,grp,N,nights,d1,d2){
   }).sort((a,b)=>a.flights-b.flights).slice(0,5);
   if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
-  cur={list,grp}; sel=0; worldMode=false;
+  cur={list,grp,N,nights,add:list.map(()=>({tier:"eco",hotel:true,car:false}))}; sel=0; worldMode=false;
   $("lout").innerHTML=list.map((x,i)=>{
     const d=x.r.destination;
     const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span></span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
@@ -384,10 +428,9 @@ function paint(j,grp,N,nights,d1,d2){
     return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
     <div class="bars">${bars}</div>
     <div class="tags">${i===0?'<span class="tag ok">Voli più economici per il team</span>':`<span class="tag nt">+${eur(x.flights-best)} rispetto alla prima</span>`}<span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(ds)}</span></div>
-    <div class="pk"><div><small>Pacchetto economico, stima</small><b>${eur(x.flights+x.hEco)}</b><small>voli reali + ${x.rooms} camere doppie, ${nights} notti (${eur(x.hEco)})</small></div>
-    <div><small>Pacchetto standard, stima</small><b>${eur(x.flights+x.hStd)}</b><small>voli reali + hotel di fascia media (${eur(x.hStd)})</small></div></div>
+    <div class="pkg" data-i="${i}">${pkgHtml(i,x)}</div>
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
-  }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. L'hotel è una stima per camera doppia: il prezzo esatto lo vedi su Booking con le stesse date.</p>`;
+  }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. Hotel e auto sono stime: il prezzo esatto lo vedi su Booking e Kayak con le stesse date.</p>`;
   choose(0,false);
   $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
 }
