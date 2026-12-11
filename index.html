@@ -91,6 +91,29 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
   .bar{grid-template-columns:64px minmax(0,1fr) 56px}
 }
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+.lf{display:grid;gap:14px;margin-block:18px}
+.lrows{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:10px;align-items:end}
+.lf label{display:grid;gap:4px;font-size:.85rem;color:var(--ink2)}
+.lf input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.lf input:focus-visible,.lf button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.lrow2{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.lrow2 label{min-width:150px}
+.lf .cta{min-height:44px;cursor:pointer;border:0;font:inherit}
+.lf .cta.ghost{border:1px solid var(--line);background:transparent;color:var(--ink)}
+.lx{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:10px;cursor:pointer;font:inherit}
+.lerr{color:var(--warn);background:var(--warn-bg);padding:10px 12px;border-radius:10px}
+.lnote{color:var(--ink2);font-size:.9rem;margin-top:10px}
+.llinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.llinks a{font-size:.9rem;color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.pk div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.pk b{display:block;font-family:var(--display);font-size:1.15rem}
+.pk small{color:var(--ink2)}
+.bar.bl{grid-template-columns:90px minmax(0,1fr) minmax(0,170px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){.bar.bl{grid-template-columns:70px minmax(0,1fr)}.bar.bl span:last-child{grid-column:1/-1}}
+@media (max-width:560px){.lrow{grid-template-columns:minmax(0,1fr) 90px 44px}}
 </style>
 </head>
 <body>
@@ -102,8 +125,8 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
       <h1>Dove far incontrare il team senza pagare voli di troppo</h1>
       <p class="lead">Inserisci le città da cui parte ogni persona. Ricevi un report con le tre mete migliori, il costo reale dei voli, chi spende di più e le date più economiche. Pronto da mandare a chi approva il budget.</p>
       <div class="row">
-        <a class="cta" href="#prova">Richiedi un report di prova</a>
-        <a class="cta ghost" href="#esempio">Guarda un esempio</a>
+        <a class="cta" href="#calcola">Calcola il tuo team</a>
+        <a class="cta ghost" href="#prova">Richiedi un report su misura</a>
       </div>
     </div>
     <svg class="motif" viewBox="0 0 360 300" role="img" aria-label="Tre città di partenza che convergono su un punto d'incontro">
@@ -115,6 +138,25 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
       <text x="30" y="52">Milano · 5</text><text x="40" y="272">Londra · 3</text><text x="246" y="40">Istanbul · 4</text><text x="228" y="206">Budapest</text>
     </svg>
   </div>
+
+  <section id="calcola">
+    <div class="report">
+      <div class="report-head">
+        <div><h2>Calcola il tuo team</h2><p class="lead" style="margin-top:8px">Scegli da dove parte ogni gruppo e le date. Vedi i prezzi reali dei voli, il costo per tutto il team e un pacchetto con hotel.</p></div>
+      </div>
+      <form id="lf" class="lf" novalidate>
+        <div id="lrows" class="lrows"></div>
+        <div class="lrow2">
+          <button type="button" class="cta ghost sm" id="ladd">Aggiungi una città di partenza</button>
+          <label>Andata<input type="date" id="ld1" required></label>
+          <label>Ritorno<input type="date" id="ld2" required></label>
+          <button class="cta" id="lgo" type="submit">Cerca prezzi</button>
+        </div>
+        <p id="lerr" class="lerr" role="alert" hidden></p>
+      </form>
+      <div id="lout" class="opts" aria-live="polite"></div>
+    </div>
+  </section>
 
   <section id="esempio">
     <div class="report">
@@ -189,6 +231,80 @@ function paint(){
   }).join("");
 }
 capEl.addEventListener("input",paint); paint();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=v=>Math.round(v).toLocaleString("it-IT")+" €";
+const COL=["var(--c1)","var(--c2)","var(--c3)","var(--warm)","var(--brand)"];
+let cities=[], byName=new Map();
+const dl=document.createElement("datalist"); dl.id="lcities"; document.body.appendChild(dl);
+fetch("/api/airports?all=1").then(r=>r.json()).then(l=>{
+  cities=l; l.forEach(c=>{byName.set(c.city.toLowerCase(),c); const o=document.createElement("option"); o.value=c.city; o.label=c.country; dl.appendChild(o);});
+}).catch(()=>{});
+const rows=$("lrows");
+function addRow(city="",k=2){
+  if(rows.children.length>=5) return;
+  const d=document.createElement("div"); d.className="lrow";
+  d.innerHTML=`<label>Città di partenza<input list="lcities" class="lc" autocomplete="off" value="${esc(city)}" placeholder="Es. Milano"></label>
+  <label>Persone<input type="number" class="lk" min="1" max="200" value="${k}"></label>
+  <button type="button" class="lx" aria-label="Togli questa città">×</button>`;
+  d.querySelector(".lx").onclick=()=>{ if(rows.children.length>2) d.remove(); };
+  rows.appendChild(d);
+}
+addRow("Milano",5); addRow("Istanbul",4); addRow("Londra",3);
+$("ladd").onclick=()=>addRow();
+const iso=d=>d.toISOString().slice(0,10);
+const t=new Date(); t.setDate(t.getDate()+60); $("ld1").value=iso(t); t.setDate(t.getDate()+3); $("ld2").value=iso(t);
+$("ld1").min=iso(new Date());
+function err(m){ const e=$("lerr"); e.textContent=m||""; e.hidden=!m; }
+$("lf").addEventListener("submit",async ev=>{
+  ev.preventDefault(); err("");
+  const grp=[...rows.children].map(r=>({name:r.querySelector(".lc").value.trim(),k:Math.max(1,parseInt(r.querySelector(".lk").value)||1)}));
+  const miss=grp.find(g=>!byName.get(g.name.toLowerCase()));
+  if(miss) return err(miss.name?`Non trovo "${miss.name}". Scegli una città dalla lista.`:"Scegli una città per ogni gruppo.");
+  if(new Set(grp.map(g=>g.name.toLowerCase())).size<grp.length) return err("Le città di partenza devono essere diverse.");
+  const d1=$("ld1").value,d2=$("ld2").value;
+  if(!d1||!d2||d2<=d1) return err("Controlla le date: il ritorno deve essere dopo l'andata.");
+  const nights=Math.round((new Date(d2)-new Date(d1))/864e5), N=grp.reduce((s,g)=>s+g.k,0);
+  const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
+  $("lout").innerHTML='<p class="lnote">Sto confrontando le città. Può richiedere fino a un minuto.</p>';
+  try{
+    const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({origins:grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6)),departDate:d1,returnDate:d2,limit:10,lang:"it"})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||"Errore");
+    paint(j,grp,N,nights,d1,d2);
+  }catch(e){ $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
+  finally{ go.disabled=false; go.textContent="Cerca prezzi"; }
+});
+function paint(j,grp,N,nights,d1,d2){
+  const list=(j.results||[]).map(r=>{
+    const T=r.travelers||[r.travelerA,r.travelerB];
+    const flights=T.reduce((s,l,i)=>s+l.price*grp[i].k,0);
+    const rooms=Math.ceil(N/2), std=r.destination.hotelNight||90;
+    const eco=r.destination.hotelMin||Math.round(std*.6/5)*5;
+    const hEco=eco*nights*rooms, hStd=std*nights*rooms;
+    return {r,T,flights,hEco,hStd,rooms};
+  }).sort((a,b)=>a.flights-b.flights).slice(0,5);
+  if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
+  const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
+  $("lout").innerHTML=list.map((x,i)=>{
+    const d=x.r.destination;
+    const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span></span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
+    const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
+    const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">Volo da ${esc(grp[k].name)}<span class="sr"> (si apre in una nuova scheda)</span></a>`:"").join("");
+    const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:"it"});
+    return `<div class="opt${i===0?" top":""}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
+    <div class="bars">${bars}</div>
+    <div class="tags">${i===0?'<span class="tag ok">Voli più economici per il team</span>':`<span class="tag nt">+${eur(x.flights-best)} rispetto alla prima</span>`}<span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(ds)}</span></div>
+    <div class="pk"><div><small>Pacchetto economico, stima</small><b>${eur(x.flights+x.hEco)}</b><small>voli reali + ${x.rooms} camere doppie, ${nights} notti (${eur(x.hEco)})</small></div>
+    <div><small>Pacchetto standard, stima</small><b>${eur(x.flights+x.hStd)}</b><small>voli reali + hotel di fascia media (${eur(x.hStd)})</small></div></div>
+    <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
+  }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. L'hotel è una stima per camera doppia: il prezzo esatto lo vedi su Booking con le stesse date.</p>`;
+}
+})();
 </script>
 </body>
 </html>
