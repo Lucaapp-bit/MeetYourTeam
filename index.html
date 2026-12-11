@@ -83,7 +83,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;padding
 .price{font:700 2.2rem var(--display)}
 .price small{font:500 1rem var(--body);color:var(--ink2)}
 .todo{margin-top:8px;border:1.5px dashed var(--warn);color:var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px 16px;font-size:.9rem}
-.mail{font-weight:600;user-select:all}
+.mail{font-weight:600;color:inherit}
 footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px solid var(--line)}
 @media (max-width:760px){
   .hero{grid-template-columns:minmax(0,1fr)}
@@ -154,8 +154,7 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
       <h2>Prova gratuita sul tuo prossimo evento</h2>
       <p class="lead">Sto cercando le prime agenzie e i primi team per perfezionare il servizio. Mandami le città del tuo gruppo e preparo un report vero, senza costi.</p>
       <p class="price">49–99 € <small>per evento, prezzo indicativo dopo la fase di prova</small></p>
-      <div><span>Scrivimi a </span><span class="mail">TUA-EMAIL@DOMINIO.IT</span></div>
-      <p class="todo">Bozza: sostituisci l'indirizzo email prima di condividere la pagina.</p>
+      <div><span>Scrivimi a </span><a class="mail" href="mailto:luca.ventura33@gmail.com?subject=Meetyourteam">luca.ventura33@gmail.com</a></div>
     </div>
   </section>
 
