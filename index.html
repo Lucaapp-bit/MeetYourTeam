@@ -114,6 +114,17 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:560px){.bar.bl{grid-template-columns:70px minmax(0,1fr)}.bar.bl span:last-child{grid-column:1/-1}}
 @media (max-width:560px){.lrow{grid-template-columns:minmax(0,1fr) 90px 44px}}
+.map{--land:#E9F1FB;position:relative;background:linear-gradient(155deg,#B9D5F3 0%,#8DB7E6 55%,#6F9FDC 100%);border-radius:16px;overflow:hidden;margin-block:6px 4px}
+.map svg{display:block;width:100%;height:auto;aspect-ratio:1000/660}
+.map text{font-family:inherit;paint-order:stroke;stroke:#E9F1FB;stroke-linejoin:round;font-weight:650;fill:#12264A}
+.land{fill:var(--land);stroke:rgba(40,80,140,.28);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.borders{fill:none;stroke:rgba(40,80,140,.16);stroke-width:.7px;vector-effect:non-scaling-stroke}
+.zoom{position:absolute;right:12px;top:12px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.8);color:#12264A;font:600 .85rem var(--body);cursor:pointer}
+.zoom:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.thread{fill:none;stroke-linecap:round}
+.mdest{cursor:pointer}
+.lcap{color:var(--ink2);font-size:.95rem;min-height:1.6em;margin:8px 2px 0}
+.opt[data-i]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -154,19 +165,10 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
         </div>
         <p id="lerr" class="lerr" role="alert" hidden></p>
       </form>
+      <div class="map"><svg id="lmap" role="img" aria-label="Mappa del mondo con le città di partenza e le mete"><g id="lland"></g><g id="ldyn"></g></svg>
+        <button type="button" class="zoom" id="lworld" hidden>Vedi il mondo</button></div>
+      <p class="lcap" id="lcap" aria-live="polite"></p>
       <div id="lout" class="opts" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="esempio">
-    <div class="report">
-      <div class="report-head">
-        <div><h2>Un report, in pratica</h2><p class="lead" style="margin-top:8px">Team di 12 persone, 3 notti. Sposta il tetto di spesa e guarda cosa cambia.</p></div>
-        <span class="demo">Esempio con prezzi dimostrativi, non reali</span>
-      </div>
-      <div class="team" id="team"></div>
-      <div class="cap-ctl"><label for="cap">Tetto di spesa per persona (voli)</label><input id="cap" type="range" min="90" max="220" step="5" value="150"><output id="capOut" for="cap"></output></div>
-      <div class="opts" id="opts" aria-live="polite"></div>
     </div>
   </section>
 
@@ -200,38 +202,9 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
     </div>
   </section>
 
-  <footer>I prezzi del report in alto sono dimostrativi. I prezzi reali dipendono da date, disponibilità e fornitori di dati.</footer>
+  <footer>I prezzi dei voli dipendono da date, disponibilità e fornitori di dati. L'hotel è una stima fino alla prenotazione.</footer>
 </div>
 
-<script>
-const TEAM = [{n:"Milano",k:5,c:"var(--c1)"},{n:"Istanbul",k:4,c:"var(--c2)"},{n:"Londra",k:3,c:"var(--c3)"}];
-const DEST = [
-  {c:"Budapest",p:[96,142,118],h:[2,3,2.5]},
-  {c:"Praga",p:[88,171,94],h:[1.5,3.2,2]},
-  {c:"Lisbona",p:[128,189,104],h:[3,5,2.8]}
-];
-const N = TEAM.reduce((t,x)=>t+x.k,0);
-const eur = v => v.toLocaleString("it-IT")+" €";
-document.getElementById("team").innerHTML = TEAM.map(t=>`<span><i class="dot" style="background:${t.c}"></i>${t.n}: ${t.k} persone</span>`).join("");
-const capEl = document.getElementById("cap"), out = document.getElementById("capOut"), box = document.getElementById("opts");
-function paint(){
-  const cap = +capEl.value; out.textContent = eur(cap);
-  const rows = DEST.map(d=>{const tot=d.p.reduce((s,x,i)=>s+x*TEAM[i].k,0);return {...d,tot,avg:tot/N,max:Math.max(...d.p)}}).sort((a,b)=>a.tot-b.tot);
-  const best = Math.min(...rows.map(r=>r.tot));
-  box.innerHTML = rows.map((r,i)=>{
-    const over = r.p.map((x,j)=>x>cap?TEAM[j].n:null).filter(Boolean);
-    const maxScale = 240;
-    const bars = r.p.map((x,j)=>`<div class="bar"><span>${TEAM[j].n}</span><span class="track"><span class="fill" style="width:${Math.min(100,x/maxScale*100)}%;background:${TEAM[j].c}"></span><span class="cap" style="left:${cap/maxScale*100}%"></span></span><span>${eur(x)}</span></div>`).join("");
-    const diff = Math.max(...r.p)-Math.min(...r.p);
-    return `<div class="opt${i===0?" top":""}"><div class="opt-head"><b>${r.c}</b><span class="tot">${eur(r.tot)} <small>totale · ${eur(Math.round(r.avg))} a testa</small></span></div>
-      <div class="bars">${bars}</div>
-      <div class="tags">${r.tot===best?'<span class="tag ok">Costo totale più basso</span>':`<span class="tag nt">+${eur(r.tot-best)} rispetto alla più economica</span>`}
-      ${over.length?`<span class="tag no">Sopra il tetto: ${over.join(", ")}</span>`:'<span class="tag ok">Entro il tetto per tutti</span>'}
-      <span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(diff)}</span></div></div>`;
-  }).join("");
-}
-capEl.addEventListener("input",paint); paint();
-</script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -254,6 +227,69 @@ function addRow(city="",k=2){
   rows.appendChild(d);
 }
 addRow("Milano",5); addRow("Istanbul",4); addRow("Londra",3);
+
+const VW=1000,VH=660,ASP=VW/VH,RR=VW/(2*Math.PI),NS="http://www.w3.org/2000/svg";
+const proj=(la,lo)=>({x:(lo+180)*VW/360,y:-RR*Math.log(Math.tan(Math.PI/4+la*Math.PI/360))});
+const WORLD={x:0,y:-372,w:VW,h:VH};
+const msvg=$("lmap"),dyn=$("ldyn");
+let view={...WORLD},cur=null,sel=0,fly=0;
+fetch("/world.json").then(r=>r.json()).then(w=>{$("lland").innerHTML=`<path class="land" d="${w.land}"/><path class="borders" d="${w.borders}"/>`;}).catch(()=>{});
+const clampN=(n,a,b)=>Math.min(Math.max(n,a),b);
+const setView=v=>{view=v;msvg.setAttribute("viewBox",`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);};
+const recByCode=c=>cities.find(x=>x.codes.includes(c));
+const originRecs=()=>[...rows.children].map(r=>byName.get(r.querySelector(".lc").value.trim().toLowerCase())||null);
+function target(pts){
+  if(!pts.length) return {...WORLD};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=Math.max((x1-x0)*.22,14),py=Math.max((y1-y0)*.3,14);
+  let w=x1-x0+2*px,h=y1-y0+2*py; if(w/h>ASP) h=w/ASP; else w=h*ASP;
+  w=clampN(w,160,VW); h=w/ASP;
+  return {w,h,x:clampN((x0+x1)/2-w/2,0,VW-w),y:clampN((y0+y1)/2-h/2,WORLD.y,WORLD.y+VH-h)};
+}
+const arc=(p,q)=>{const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y;let nx=-dy,ny=dx;if(ny>0){nx=-nx;ny=-ny;}return `M${p.x.toFixed(1)} ${p.y.toFixed(1)} Q${(mx+nx*.18).toFixed(1)} ${(my+ny*.18).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;};
+const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function drawDyn(v){
+  const u=v.w/(msvg.getBoundingClientRect().width||600), f=n=>n.toFixed(2), O=originRecs(), out=[];
+  const dests=cur?cur.list.map(x=>recByCode(x.r.destination.code)):[];
+  const D=cur&&dests[sel]?proj(dests[sel].lat,dests[sel].lon):null;
+  if(D) O.forEach((c,k)=>{ if(c) out.push(`<path class="thread" d="${arc(proj(c.lat,c.lon),D)}" stroke="${COLH[k]}" stroke-width="${f(3.4*u)}"/>`); });
+  dests.forEach((c,i)=>{ if(!c) return; const p=proj(c.lat,c.lon), on=i===sel;
+    out.push(`<g class="mdest" data-i="${i}"><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/>
+    <text x="${f(p.x)}" y="${f(p.y+(on?-18:-14)*u)}" text-anchor="middle" font-size="${f((on?15:13)*u)}" stroke-width="${f(4*u)}">${esc(c.city)} · ${eur(cur.list[i].flights)}</text></g>`); });
+  O.forEach((c,k)=>{ if(!c) return; const p=proj(c.lat,c.lon);
+    out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(8*u)}" fill="${COLH[k]}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(3*u)}" fill="#fff"/><text x="${f(p.x)}" y="${f(p.y+22*u)}" text-anchor="middle" font-size="${f(13*u)}" stroke-width="${f(4*u)}">${esc(c.city)}</text>`); });
+  dyn.innerHTML=out.join("");
+}
+const COLH=["#D9690B","#0E8C7A","#6C4BD6","#C2306B","#2F7DD1"];
+let worldMode=false;
+function paintMap(anim){
+  cancelAnimationFrame(fly);
+  const pts=[...originRecs(),...(cur?cur.list.map(x=>recByCode(x.r.destination.code)):[])].filter(Boolean).map(c=>proj(c.lat,c.lon));
+  const t=worldMode?{...WORLD}:target(pts), from={...view};
+  $("lworld").hidden=!pts.length||worldMode&&false; $("lworld").textContent=worldMode?"Avvicina":"Vedi il mondo";
+  if(!anim||reduce()||Math.abs(from.x-t.x)+Math.abs(from.w-t.w)<.5){setView(t);drawDyn(t);return;}
+  const cx0=from.x+from.w/2,cy0=from.y+from.h/2,cx1=t.x+t.w/2,cy1=t.y+t.h/2,t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/800),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    const w=Math.exp(Math.log(from.w)+(Math.log(t.w)-Math.log(from.w))*e),h=w/ASP,cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e,v={x:cx-w/2,y:cy-h/2,w,h};
+    setView(v);drawDyn(v); if(k<1) fly=requestAnimationFrame(step);};
+  fly=requestAnimationFrame(step);
+}
+function choose(i,scroll){
+  sel=i; document.querySelectorAll("#lout .opt[data-i]").forEach(o=>o.classList.toggle("top",+o.dataset.i===i));
+  const c=cur&&cur.list[i]; if(c) $("lcap").innerHTML=`<strong>${esc(c.r.destination.city)}</strong>: voli per il team ${eur(c.flights)}, con hotel da ${eur(c.flights+c.hEco)}.`;
+  paintMap(true);
+  const o=document.querySelector(`#lout .opt[data-i="${i}"]`); if(scroll&&o) o.scrollIntoView({block:"nearest",behavior:reduce()?"auto":"smooth"});
+}
+msvg.addEventListener("click",e=>{const g=e.target.closest("[data-i]"); if(g) choose(+g.dataset.i,true);});
+$("lworld").onclick=()=>{worldMode=!worldMode;paintMap(true);};
+$("lout").addEventListener("click",e=>{ if(e.target.closest("a")) return; const o=e.target.closest(".opt[data-i]"); if(o) choose(+o.dataset.i,false); });
+rows.addEventListener("change",()=>{cur=null;sel=0;$("lcap").textContent="";paintMap(true);});
+rows.addEventListener("click",()=>setTimeout(()=>paintMap(true)));
+$("ladd").addEventListener("click",()=>paintMap(true));
+window.addEventListener("resize",()=>paintMap(false));
+
+setTimeout(()=>paintMap(false),0);
+fetch("/api/airports?all=1").then(()=>setTimeout(()=>paintMap(false),300)).catch(()=>{});
 $("ladd").onclick=()=>addRow();
 const iso=d=>d.toISOString().slice(0,10);
 const t=new Date(); t.setDate(t.getDate()+60); $("ld1").value=iso(t); t.setDate(t.getDate()+3); $("ld2").value=iso(t);
@@ -290,19 +326,21 @@ function paint(j,grp,N,nights,d1,d2){
   }).sort((a,b)=>a.flights-b.flights).slice(0,5);
   if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
+  cur={list,grp}; sel=0; worldMode=false;
   $("lout").innerHTML=list.map((x,i)=>{
     const d=x.r.destination;
     const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span></span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
     const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">Volo da ${esc(grp[k].name)}<span class="sr"> (si apre in una nuova scheda)</span></a>`:"").join("");
     const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:"it"});
-    return `<div class="opt${i===0?" top":""}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
+    return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
     <div class="bars">${bars}</div>
     <div class="tags">${i===0?'<span class="tag ok">Voli più economici per il team</span>':`<span class="tag nt">+${eur(x.flights-best)} rispetto alla prima</span>`}<span class="tag nt">Differenza tra chi paga meno e chi paga di più: ${eur(ds)}</span></div>
     <div class="pk"><div><small>Pacchetto economico, stima</small><b>${eur(x.flights+x.hEco)}</b><small>voli reali + ${x.rooms} camere doppie, ${nights} notti (${eur(x.hEco)})</small></div>
     <div><small>Pacchetto standard, stima</small><b>${eur(x.flights+x.hStd)}</b><small>voli reali + hotel di fascia media (${eur(x.hStd)})</small></div></div>
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
   }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. L'hotel è una stima per camera doppia: il prezzo esatto lo vedi su Booking con le stesse date.</p>`;
+  choose(0,false);
 }
 })();
 </script>
