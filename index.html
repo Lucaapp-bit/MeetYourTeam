@@ -125,72 +125,124 @@ footer{padding-block:32px 48px;color:var(--ink2);font-size:.88rem;border-top:1px
 .mdest{cursor:pointer}
 .lcap{color:var(--ink2);font-size:.95rem;min-height:1.6em;margin:8px 2px 0}
 .opt[data-i]{cursor:pointer}
+
+/* ---- redesign ---- */
+.wrap{max-width:1160px}
+header.top{padding-block:20px}
+.navlink{color:var(--ink2);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+.navlink:hover{color:var(--brand)}
+.hero{display:block;text-align:center;padding-block:12px 28px}
+.hero h1{font-size:clamp(2rem,4.6vw,3.2rem)}
+.hero .lead{font-size:1.05rem}
+.dates label{font-size:.8rem}
+.dates input{min-height:42px}
+.hero h1{max-width:20ch;margin-inline:auto}
+.hero .lead{margin:18px auto 0;max-width:60ch}
+section{padding-block:64px}
+section.tool{padding-block:0 64px}
+.tool-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);box-shadow:0 18px 50px -30px rgba(14,22,48,.35)}
+.lf{margin:0;gap:14px}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fh h2{font-size:1.35rem}
+.lsum{color:var(--ink2);font-size:.9rem}
+.lcols{display:grid;grid-template-columns:14px minmax(0,1fr) 86px 40px;gap:8px;color:var(--ink2);font-size:.8rem;font-weight:600;margin-bottom:-6px}
+.lcols span:first-child{grid-column:2}
+.lcols span:nth-child(2){grid-column:3}
+.lrows{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:14px minmax(0,1fr) 86px 40px;gap:8px;align-items:center}
+.dotc{width:12px;height:12px;border-radius:50%}
+.lx{min-height:44px;width:40px;padding:0;font-size:1.2rem}
+.addbtn{justify-self:start;border:0;background:none;color:var(--brand);font:600 .95rem var(--body);cursor:pointer;min-height:44px;padding:0 2px}
+.addbtn:hover{text-decoration:underline}
+.addbtn[hidden]{display:none}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cta.big{width:100%;justify-content:center;min-height:54px;font-size:1.05rem}
+.cta[disabled]{opacity:.7;cursor:progress}
+.fine{color:var(--ink2);font-size:.85rem}
+.mapcol{position:sticky;top:16px}
+.map{margin:0}
+.lcap{margin:12px 4px 0;min-height:3em}
+#lout{margin-top:28px}
+.opt[data-i]:hover{border-color:var(--brand)}
+.opt-head b{font-size:1.4rem}
+.offer{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.offer-side{display:grid;gap:10px;justify-items:start}
+.offer .price{font-size:1.6rem}
+.steps li::before{font-size:1.4rem}
+@media (max-width:900px){
+  .tool-grid{grid-template-columns:minmax(0,1fr)}
+  .mapcol{position:static;order:2}
+  .offer{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){.hero h1{font-size:2rem}.dates{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><div class="logo"><i></i>Meetyourteam</div></header>
+  <header class="top"><div class="logo"><i></i>Meetyourteam</div><a class="navlink" href="#prova">Report su misura</a></header>
 
   <div class="hero">
-    <div class="copy">
-      <h1>Dove far incontrare il team senza pagare voli di troppo</h1>
-      <p class="lead">Inserisci le città da cui parte ogni persona. Ricevi un report con le tre mete migliori, il costo reale dei voli, chi spende di più e le date più economiche. Pronto da mandare a chi approva il budget.</p>
-      <div class="row">
-        <a class="cta" href="#calcola">Calcola il tuo team</a>
-        <a class="cta ghost" href="#prova">Richiedi un report su misura</a>
-      </div>
-    </div>
+    <h1>Dove far incontrare il team senza pagare voli di troppo</h1>
+    <p class="lead">Indica da dove parte ogni persona. Vedi subito le città più convenienti per tutto il gruppo, con prezzi reali dei voli e un pacchetto con hotel.</p>
   </div>
 
-  <section id="calcola">
-    <div class="report">
-      <div class="report-head">
-        <div><h2>Calcola il tuo team</h2><p class="lead" style="margin-top:8px">Scegli da dove parte ogni gruppo e le date. Vedi i prezzi reali dei voli, il costo per tutto il team e un pacchetto con hotel.</p></div>
-      </div>
-      <form id="lf" class="lf" novalidate>
+  <section id="calcola" class="tool">
+    <div class="tool-grid">
+      <form id="lf" class="lf card" novalidate>
+        <div class="fh"><h2>Il tuo team</h2><span id="lsum" class="lsum" aria-live="polite"></span></div>
+        <div class="lcols" aria-hidden="true"><span>Da dove partono</span><span>Persone</span></div>
         <div id="lrows" class="lrows"></div>
-        <div class="lrow2">
-          <button type="button" class="cta ghost sm" id="ladd">Aggiungi una città di partenza</button>
+        <button type="button" class="addbtn" id="ladd">+ Aggiungi un'altra città</button>
+        <div class="dates">
           <label>Andata<input type="date" id="ld1" required></label>
           <label>Ritorno<input type="date" id="ld2" required></label>
-          <button class="cta" id="lgo" type="submit">Cerca prezzi</button>
         </div>
+        <button class="cta big" id="lgo" type="submit">Confronta le mete</button>
+        <p class="fine">Prezzi reali dei voli, andata e ritorno. Gratis e senza registrazione.</p>
         <p id="lerr" class="lerr" role="alert" hidden></p>
       </form>
-      <div class="map"><svg id="lmap" role="img" aria-label="Mappa del mondo con le città di partenza e le mete"><g id="lland"></g><g id="ldyn"></g></svg>
-        <button type="button" class="zoom" id="lworld" hidden>Vedi il mondo</button></div>
-      <p class="lcap" id="lcap" aria-live="polite"></p>
-      <div id="lout" class="opts" aria-live="polite"></div>
+      <div class="mapcol">
+        <div class="map"><svg id="lmap" role="img" aria-label="Mappa del mondo con le città di partenza e le mete"><g id="lland"></g><g id="ldyn"></g></svg>
+          <button type="button" class="zoom" id="lworld" hidden>Vedi il mondo</button></div>
+        <p class="lcap" id="lcap" aria-live="polite">Scegli le città di partenza: le vedrai comparire sulla mappa.</p>
+      </div>
     </div>
+    <div id="lout" class="opts" aria-live="polite"></div>
   </section>
 
   <section>
     <h2>Come funziona</h2>
     <ol class="steps">
-      <li><h3>Indichi il team</h3><p>Le città di partenza, quante persone da ognuna, le date e un tetto di spesa a persona.</p></li>
-      <li><h3>Confrontiamo le mete</h3><p>Cerchiamo i voli per ogni persona verso decine di città e le ordiniamo per costo totale e per equità.</p></li>
-      <li><h3>Ricevi il report</h3><p>Una pagina condivisibile con le mete migliori, il budget di viaggio e i link per prenotare.</p></li>
+      <li><h3>Indichi il team</h3><p>Le città di partenza, quante persone partono da ognuna e le date del viaggio.</p></li>
+      <li><h3>Confrontiamo le mete</h3><p>Cerchiamo i voli reali per ogni gruppo verso decine di città e le ordiniamo per costo totale del team.</p></li>
+      <li><h3>Scegli e prenoti</h3><p>Vedi il pacchetto con hotel e prenoti volo, hotel e auto dai link già pronti con le tue date.</p></li>
     </ol>
   </section>
 
   <section>
-    <h2>Cosa c'è nel report</h2>
+    <h2>Cosa vedi per ogni meta</h2>
     <ul class="inc">
-      <li><b>Costo totale e a persona</b><span>Prezzi dei voli per l'intero gruppo, andata e ritorno.</span></li>
+      <li><b>Costo del team e a testa</b><span>Prezzi reali dei voli per tutto il gruppo, andata e ritorno.</span></li>
       <li><b>Chi spende di più</b><span>La differenza tra chi paga meno e chi paga di più, per scegliere una meta equa.</span></li>
-      <li><b>Tetto di spesa</b><span>Le mete che superano il limite per persona vengono segnalate.</span></li>
-      <li><b>Date più economiche</b><span>Il confronto tra più settimane, per spostare l'evento dove costa meno.</span></li>
-      <li><b>Arrivi insieme</b><span>Si può chiedere che tutti atterrino in una finestra di poche ore.</span></li>
-      <li><b>Link per prenotare</b><span>Un volo per ogni partenza, pronto da inviare ai partecipanti.</span></li>
+      <li><b>Pacchetto con hotel</b><span>Voli più camere doppie, in versione economica e standard (hotel stimato).</span></li>
+      <li><b>Mappa interattiva</b><span>Le mete sulla mappa con il prezzo, collegate alle città di partenza.</span></li>
+      <li><b>Link per prenotare</b><span>Un volo per ogni partenza, più hotel su Booking e auto su Kayak con le tue date.</span></li>
+      <li><b>Compagnia e prezzo per persona</b><span>Chi parte da dove, con quale compagnia e quanto spende.</span></li>
     </ul>
   </section>
 
   <section id="prova">
     <div class="offer">
-      <h2>Prova gratuita sul tuo prossimo evento</h2>
-      <p class="lead">Sto cercando le prime agenzie e i primi team per perfezionare il servizio. Mandami le città del tuo gruppo e preparo un report vero, senza costi.</p>
-      <p class="price">49–99 € <small>per evento, prezzo indicativo dopo la fase di prova</small></p>
-      <div><span>Scrivimi a </span><a class="mail" href="mailto:luca.ventura33@gmail.com?subject=Meetyourteam">luca.ventura33@gmail.com</a></div>
+      <div>
+        <h2>Serve un report su misura?</h2>
+        <p class="lead" style="margin-top:10px">Per un evento aziendale o un'agenzia preparo io il confronto: mete, date più economiche, hotel e auto con prezzi verificati.</p>
+      </div>
+      <div class="offer-side">
+        <p class="price">Gratis per i primi eventi</p>
+        <p class="fine">Poi 49–99 € a evento, prezzo indicativo.</p>
+        <a class="cta" href="mailto:luca.ventura33@gmail.com?subject=Report%20su%20misura%20Meetyourteam">Scrivimi il tuo evento</a>
+      </div>
     </div>
   </section>
 
@@ -209,14 +261,18 @@ fetch("/api/airports?all=1").then(r=>r.json()).then(l=>{
   cities=l; l.forEach(c=>{byName.set(c.city.toLowerCase(),c); const o=document.createElement("option"); o.value=c.city; o.label=c.country; dl.appendChild(o);});
 }).catch(()=>{});
 const rows=$("lrows");
+function recolor(){[...rows.children].forEach((r,i)=>r.querySelector(".dotc").style.background=COL[i]);}
+function sum(){const n=[...rows.querySelectorAll(".lk")].reduce((t,i)=>t+(parseInt(i.value)||0),0);$("lsum").textContent=`${n} persone da ${rows.children.length} città`;$("ladd").hidden=rows.children.length>=5;}
 function addRow(city="",k=2){
   if(rows.children.length>=5) return;
   const d=document.createElement("div"); d.className="lrow";
-  d.innerHTML=`<label>Città di partenza<input list="lcities" class="lc" autocomplete="off" value="${esc(city)}" placeholder="Es. Milano"></label>
-  <label>Persone<input type="number" class="lk" min="1" max="200" value="${k}"></label>
+  d.innerHTML=`<span class="dotc" style="background:${COL[rows.children.length]}"></span>
+  <input list="lcities" class="lc" aria-label="Città di partenza" autocomplete="off" value="${esc(city)}" placeholder="Es. Milano">
+  <input type="number" class="lk" aria-label="Numero di persone" min="1" max="200" value="${k}">
   <button type="button" class="lx" aria-label="Togli questa città">×</button>`;
-  d.querySelector(".lx").onclick=()=>{ if(rows.children.length>2) d.remove(); };
-  rows.appendChild(d);
+  d.querySelector(".lx").onclick=()=>{ if(rows.children.length>2){ d.remove(); recolor(); sum(); paintMap(true);} };
+  d.querySelector(".lk").addEventListener("input",sum);
+  rows.appendChild(d); sum();
 }
 addRow("Milano",5); addRow("Istanbul",4); addRow("Londra",3);
 
@@ -297,7 +353,7 @@ $("lf").addEventListener("submit",async ev=>{
   if(!d1||!d2||d2<=d1) return err("Controlla le date: il ritorno deve essere dopo l'andata.");
   const nights=Math.round((new Date(d2)-new Date(d1))/864e5), N=grp.reduce((s,g)=>s+g.k,0);
   const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
-  $("lout").innerHTML='<p class="lnote">Sto confrontando le città. Può richiedere fino a un minuto.</p>';
+  $("lout").innerHTML='<p class="lnote">Sto confrontando le città con i voli reali. Può richiedere fino a un minuto.</p>';
   try{
     const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
       body:JSON.stringify({origins:grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6)),departDate:d1,returnDate:d2,limit:10,lang:"it"})});
@@ -305,7 +361,7 @@ $("lf").addEventListener("submit",async ev=>{
     if(!r.ok) throw new Error(j.error||"Errore");
     paint(j,grp,N,nights,d1,d2);
   }catch(e){ $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
-  finally{ go.disabled=false; go.textContent="Cerca prezzi"; }
+  finally{ go.disabled=false; go.textContent="Confronta le mete"; }
 });
 function paint(j,grp,N,nights,d1,d2){
   const list=(j.results||[]).map(r=>{
@@ -333,6 +389,7 @@ function paint(j,grp,N,nights,d1,d2){
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
   }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. L'hotel è una stima per camera doppia: il prezzo esatto lo vedi su Booking con le stesse date.</p>`;
   choose(0,false);
+  $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
 }
 })();
 </script>
