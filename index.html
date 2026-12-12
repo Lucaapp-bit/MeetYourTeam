@@ -232,8 +232,9 @@ section.tool{padding-block:0 64px}
 @media (max-width:560px){.pkg-hint{display:none}.pkg-toggle{grid-template-columns:20px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 .dates label,.dates3 label{min-width:0}
-.lf input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;line-height:1.2;padding-block:0;height:44px}
-.lf input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.lf input[type="date"]{display:flex;align-items:center;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;line-height:1.4;padding:10px 12px;height:auto;min-height:46px;margin:0}
+.lf input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0;padding:0}
+.lf input[type="date"]::-webkit-datetime-edit{padding:0;line-height:1.4}
 .lf input[type="date"]::-webkit-calendar-picker-indicator{opacity:.6}
 .lf select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7694' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 </style>
