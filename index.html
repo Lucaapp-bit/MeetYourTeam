@@ -237,6 +237,7 @@ section.tool{padding-block:0 64px}
 .lf input[type="date"]::-webkit-datetime-edit{padding:0;line-height:1.4}
 .lf input[type="date"]::-webkit-calendar-picker-indicator{opacity:.6}
 .lf select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7694' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.opt{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -276,7 +277,6 @@ section.tool{padding-block:0 64px}
       <div class="mapcol">
         <div class="map"><svg id="lmap" role="img" aria-label="Mappa del mondo con le città di partenza e le mete"><g id="lland"></g><g id="ldyn"></g></svg>
           <button type="button" class="zoom" id="lworld" hidden>Vedi il mondo</button></div>
-        <p class="lcap" id="lcap" aria-live="polite">Scegli le città di partenza: le vedrai comparire sulla mappa.</p>
       </div>
     </div>
     <div id="lout" class="opts" aria-live="polite"></div>
@@ -424,14 +424,13 @@ function paintMap(anim){
 }
 function choose(i,scroll){
   sel=i; document.querySelectorAll("#lout .opt[data-i]").forEach(o=>o.classList.toggle("top",+o.dataset.i===i));
-  const c=cur&&cur.list[i]; if(c) $("lcap").innerHTML=`<strong>${esc(c.r.destination.city)}</strong>: voli per il team ${eur(c.flights)}, con hotel da ${eur(c.flights+c.hEco)}.`;
-  paintMap(true);
-  const o=document.querySelector(`#lout .opt[data-i="${i}"]`); if(scroll&&o) o.scrollIntoView({block:"nearest",behavior:reduce()?"auto":"smooth"});
+    paintMap(true);
+  const o=document.querySelector(`#lout .opt[data-i="${i}"]`); if(scroll&&o) o.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
 }
 msvg.addEventListener("click",e=>{const g=e.target.closest("[data-i]"); if(g) choose(+g.dataset.i,true);});
 $("lworld").onclick=()=>{worldMode=!worldMode;paintMap(true);};
 $("lout").addEventListener("click",e=>{ if(e.target.closest("a")) return; const o=e.target.closest(".opt[data-i]"); if(o) choose(+o.dataset.i,false); });
-rows.addEventListener("change",()=>{cur=null;sel=0;$("lcap").textContent="";paintMap(true);});
+rows.addEventListener("change",()=>{cur=null;sel=0;paintMap(true);});
 rows.addEventListener("click",()=>setTimeout(()=>paintMap(true)));
 $("ladd").addEventListener("click",()=>paintMap(true));
 window.addEventListener("resize",()=>paintMap(false));
@@ -512,7 +511,7 @@ async function runFlex(grp,cap){
   for(let d=addD(today,3);d<=end&&dates.length<8;d=addD(d,1)) if(new Date(d+"T00:00:00Z").getUTCDay()===dow) dates.push([d,addD(d,nn)]);
   if(!dates.length) return err("Nessuna data nel periodo scelto.");
   const my=++scanSeq, items=dates.map(([d,r])=>({d,r,st:"wait",best:null})), go=$("lgo");
-  go.disabled=true; go.textContent="Cerco le date…"; cur=null; paintMap(true); $("lcap").textContent="";
+  go.disabled=true; go.textContent="Cerco le date…"; cur=null; paintMap(true); 
   const origins=grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6));
   const draw=()=>{
     const done=items.filter(x=>x.st==="ok"||x.st==="none"||x.st==="err").length;
