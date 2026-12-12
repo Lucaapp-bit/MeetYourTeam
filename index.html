@@ -175,7 +175,7 @@ section.tool{padding-block:0 64px}
   .mapcol{position:static;order:2}
   .offer{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:560px){.hero h1{font-size:2rem}.dates{grid-template-columns:1fr}}
+@media (max-width:560px){.hero h1{font-size:2rem}}
 
 .pkg{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;background:var(--bg)}
 .pkg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -200,8 +200,8 @@ section.tool{padding-block:0 64px}
 .dates3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dates3[hidden],.dates[hidden]{display:none}
 .lf select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:44px;width:100%}
-.budl{display:grid;gap:4px;font-size:.85rem;color:var(--ink2)}
-.budl small{font-weight:400}
+.budl{display:block;font-size:.85rem;color:var(--ink2)}
+.budl small{font-weight:400;margin-left:6px}.budl input{margin-top:6px}
 .sharebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink2);font-size:.95rem}
 .cta.sm{min-height:40px;padding:0 16px;font-size:.9rem}
 .scan{display:grid;gap:10px}
@@ -231,6 +231,11 @@ section.tool{padding-block:0 64px}
 .pkg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px}
 @media (max-width:560px){.pkg-hint{display:none}.pkg-toggle{grid-template-columns:20px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.dates label,.dates3 label{min-width:0}
+.lf input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;line-height:1.2;padding-block:0;height:44px}
+.lf input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.lf input[type="date"]::-webkit-calendar-picker-indicator{opacity:.6}
+.lf select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7694' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 </style>
 </head>
 <body>
