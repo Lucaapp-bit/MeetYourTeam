@@ -427,7 +427,7 @@ function drawDyn(v){
   const u=v.w/(msvg.getBoundingClientRect().width||600), f=n=>n.toFixed(2), O=originRecs(), out=[], labels=[];
   const dests=cur?cur.list.map(x=>recByCode(x.r.destination.code)):[];
   const D=cur&&dests[sel]?proj(dests[sel].lat,dests[sel].lon):null;
-  const taken=[{x0:v.x+v.w-130*u,x1:v.x+v.w,y0:v.y,y1:v.y+0*u}];
+  const taken=[{x0:v.x+v.w-160*u,x1:v.x+v.w,y0:v.y,y1:v.y+64*u}], sc=Math.max(.82,Math.min(1,(msvg.getBoundingClientRect().width||600)/640));
   const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
   const circ=(p,r)=>({x0:p.x-r*u,x1:p.x+r*u,y0:p.y-r*u,y1:p.y+r*u});
   const inside=r=>r.x0>=v.x+2*u&&r.x1<=v.x+v.w-2*u&&r.y0>=v.y+2*u&&r.y1<=v.y+v.h-2*u;
@@ -437,26 +437,34 @@ function drawDyn(v){
   O.forEach((c,k)=>{ if(c){const p=proj(c.lat,c.lon); pins.push({p,r:8,own:"o"+k}); taken.push(circ(p,11));} });
   dests.forEach((c,i)=>{ if(c){const p=proj(c.lat,c.lon); pins.push({p,r:i===sel?12:9,own:"d"+i}); taken.push(circ(p,(i===sel?15:12)));} });
   // place a label next to its pin on the first free side; give up (hover title only) when nothing is free
-  const place=(p,r,texts,px,wt)=>{
+  const place=(p,r,texts,px0,wt)=>{
+    const px=px0*sc;
     for(const t of texts){
       const w=(tw(t,px)+10)*u, h=(px+6)*u, g=(r+5)*u;
       const cands=[["start",p.x+g,p.y+px*.35*u,p.x+g,p.y-h/2],["end",p.x-g,p.y+px*.35*u,p.x-g-w,p.y-h/2],["middle",p.x,p.y-g-3*u,p.x-w/2,p.y-g-h],["middle",p.x,p.y+g+px*.9*u,p.x-w/2,p.y+g],
         ["start",p.x+g*.8,p.y-g*.8,p.x+g*.8,p.y-g*.8-h],["end",p.x-g*.8,p.y-g*.8,p.x-g*.8-w,p.y-g*.8-h],["start",p.x+g*.8,p.y+g*.8+px*.9*u,p.x+g*.8,p.y+g*.8],["end",p.x-g*.8,p.y+g*.8+px*.9*u,p.x-g*.8-w,p.y+g*.8],
-        ["start",p.x+g*2,p.y+px*.35*u,p.x+g*2,p.y-h/2],["end",p.x-g*2,p.y+px*.35*u,p.x-g*2-w,p.y-h/2],["middle",p.x,p.y-g*2.2,p.x-w/2,p.y-g*2.2-h+3*u],["middle",p.x,p.y+g*2.2+px*.9*u,p.x-w/2,p.y+g*2.2]];
-      for(const [an,x,y,x0,y0] of cands){
+]; 
+      for(const m of [2.2,3.4,4.8]) for(let a=0;a<360;a+=45){ const cs=Math.cos(a*Math.PI/180), sn=Math.sin(a*Math.PI/180), X=p.x+cs*g*m, Y=p.y+sn*g*m;
+        const an=cs>.4?"start":cs<-.4?"end":"middle", x0=cs>.4?X:cs<-.4?X-w:X-w/2, y0=sn>.4?Y:sn<-.4?Y-h:Y-h/2; cands.push([an,an==="start"?X+3*u:an==="end"?X-3*u:X,y0+h*.72,x0,y0]); }
+      for(let ci=0;ci<cands.length;ci++){ const [an,x,y,x0,y0]=cands[ci];
         const rect={x0:x0-2*u,y0,x1:x0+w,y1:y0+h};
-        if(inside(rect)&&!taken.some(q=>hit(rect,q))){ taken.push(rect); return `<rect x="${f(rect.x0)}" y="${f(rect.y0)}" width="${f(rect.x1-rect.x0)}" height="${f(rect.y1-rect.y0)}" rx="${f(5*u)}" fill="#fff" fill-opacity=".88"/><text x="${f(x+(an==="start"?3*u:an==="end"?-3*u:0))}" y="${f(y)}" text-anchor="${an}" font-size="${f(px*u)}" stroke="none" font-weight="${wt}">${esc(t)}</text>`; }
+        if(inside(rect)&&!taken.some(q=>hit(rect,q))){ taken.push(rect);
+          let lead=""; if(ci>=8){ const ex=Math.max(rect.x0,Math.min(p.x,rect.x1)), ey=Math.max(rect.y0,Math.min(p.y,rect.y1)), L=Math.hypot(ex-p.x,ey-p.y)||1, sx=p.x+(ex-p.x)/L*r*u, sy=p.y+(ey-p.y)/L*r*u; lead=`<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(ex)}" y2="${f(ey)}" stroke="#12264A" stroke-opacity=".55" stroke-width="${f(1.6*u)}" stroke-linecap="round"/>`; }
+          return lead+`<rect x="${f(rect.x0)}" y="${f(rect.y0)}" width="${f(rect.x1-rect.x0)}" height="${f(rect.y1-rect.y0)}" rx="${f(5*u)}" fill="#fff" fill-opacity=".88"/><text x="${f(x+(an==="start"?3*u:an==="end"?-3*u:0))}" y="${f(y)}" text-anchor="${an}" font-size="${f(px*u)}" stroke="none" font-weight="${wt}">${esc(t)}</text>`; }
       }
     }
     return "";
   };
+  const addThreads=()=>{ if(D) O.forEach(c=>{ if(!c) return; const P=proj(c.lat,c.lon), mx=(P.x+D.x)/2, my=(P.y+D.y)/2, dx=D.x-P.x, dy=D.y-P.y; let nx=-dy, ny=dx; if(ny>0){nx=-nx;ny=-ny;}
+    const cx=mx+nx*.18, cy=my+ny*.18; for(let t=.08;t<=.921;t+=.03){ const a=(1-t)*(1-t), b=2*(1-t)*t, c2=t*t; taken.push(circ({x:a*P.x+b*cx+c2*D.x,y:a*P.y+b*cy+c2*D.y},3.5)); } }); };
   // pins first (under the labels)
   dests.forEach((c,i)=>{ if(!c) return; const p=proj(c.lat,c.lon), on=i===sel;
     out.push(`<g class="mdest" data-i="${i}"><title>${esc(c.city)}</title><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/></g>`); });
   O.forEach((c,k)=>{ if(!c) return; const p=proj(c.lat,c.lon);
     out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(8*u)}" fill="${COLH[k]}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(3*u)}" fill="#fff"/>`); });
-  // labels by priority: destinations first (selected, then the rest), then the departure cities. Names only, no prices.
+  // labels by priority: the selected destination first, then threads become obstacles, then the other destinations, then the departure cities
   if(dests[sel]) labels.push(place(proj(dests[sel].lat,dests[sel].lon),12,[dests[sel].city],15,800));
+  addThreads();
   dests.forEach((c,i)=>{ if(c&&i!==sel) labels.push(place(proj(c.lat,c.lon),9,[c.city],14,750)); });
   O.forEach((c,k)=>{ if(c) labels.push(place(proj(c.lat,c.lon),8,[c.city],12.5,650)); });
   dyn.innerHTML=out.join("")+labels.join("");
