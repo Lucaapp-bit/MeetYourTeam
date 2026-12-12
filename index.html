@@ -214,6 +214,23 @@ section.tool{padding-block:0 64px}
 .srt b{font:700 1.15rem var(--display)}
 .bar .track .cap{top:0;bottom:0;background:var(--ink);opacity:.7}
 @media (max-width:560px){.dates3{grid-template-columns:1fr}.srow{grid-template-columns:minmax(0,1fr) auto}.srow .cta{grid-column:1/-1;justify-content:center}}
+
+.pkg{border:2px solid var(--brand);background:var(--surface);padding:0;gap:0;overflow:hidden;box-shadow:0 8px 24px -16px rgba(42,59,224,.55)}
+.pkg-toggle{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;padding:14px 16px;min-height:60px;cursor:pointer}
+.pkg-toggle:hover{background:var(--bg)}
+.pkg-toggle:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.pkg-t{display:grid}
+.pkg-t b{font:700 1rem var(--display)}
+.pkg-t small{color:var(--ink2)}
+.pkg-sum{font:700 1.3rem var(--display);font-variant-numeric:tabular-nums}
+.pkg-hint{color:var(--brand);font-weight:600;font-size:.85rem}
+.chev{width:10px;height:10px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(-45deg);transition:transform .2s;justify-self:center}
+.pkg-toggle[aria-expanded="true"] .chev{transform:rotate(45deg)}
+.pkg-body{padding:6px 16px 16px;border-top:2px solid var(--brand);display:grid;gap:10px;background:var(--bg)}
+.pkg-body[hidden]{display:none}
+.pkg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px}
+@media (max-width:560px){.pkg-hint{display:none}.pkg-toggle{grid-template-columns:20px minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
 </style>
 </head>
 <body>
@@ -345,17 +362,44 @@ function target(pts){
 }
 const arc=(p,q)=>{const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y;let nx=-dy,ny=dx;if(ny>0){nx=-nx;ny=-ny;}return `M${p.x.toFixed(1)} ${p.y.toFixed(1)} Q${(mx+nx*.18).toFixed(1)} ${(my+ny*.18).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;};
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mctx=document.createElement("canvas").getContext("2d");
+const tw=(t,px)=>{mctx.font=`650 ${px}px Inter, system-ui, sans-serif`;return mctx.measureText(t).width;};
 function drawDyn(v){
-  const u=v.w/(msvg.getBoundingClientRect().width||600), f=n=>n.toFixed(2), O=originRecs(), out=[];
+  const u=v.w/(msvg.getBoundingClientRect().width||600), f=n=>n.toFixed(2), O=originRecs(), out=[], labels=[];
   const dests=cur?cur.list.map(x=>recByCode(x.r.destination.code)):[];
   const D=cur&&dests[sel]?proj(dests[sel].lat,dests[sel].lon):null;
+  const taken=[{x0:v.x+v.w-130*u,x1:v.x+v.w,y0:v.y,y1:v.y+0*u}];
+  const hit=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+  const circ=(p,r)=>({x0:p.x-r*u,x1:p.x+r*u,y0:p.y-r*u,y1:p.y+r*u});
+  const inside=r=>r.x0>=v.x+2*u&&r.x1<=v.x+v.w-2*u&&r.y0>=v.y+2*u&&r.y1<=v.y+v.h-2*u;
   if(D) O.forEach((c,k)=>{ if(c) out.push(`<path class="thread" d="${arc(proj(c.lat,c.lon),D)}" stroke="${COLH[k]}" stroke-width="${f(3.4*u)}"/>`); });
+  // every pin is an obstacle for every label
+  const pins=[];
+  O.forEach((c,k)=>{ if(c){const p=proj(c.lat,c.lon); pins.push({p,r:8,own:"o"+k}); taken.push(circ(p,11));} });
+  dests.forEach((c,i)=>{ if(c){const p=proj(c.lat,c.lon); pins.push({p,r:i===sel?12:9,own:"d"+i}); taken.push(circ(p,(i===sel?15:12)));} });
+  // place a label next to its pin on the first free side; give up (hover title only) when nothing is free
+  const place=(p,r,texts,px,wt)=>{
+    for(const t of texts){
+      const w=(tw(t,px)+10)*u, h=(px+6)*u, g=(r+5)*u;
+      const cands=[["start",p.x+g,p.y+px*.35*u,p.x+g,p.y-h/2],["end",p.x-g,p.y+px*.35*u,p.x-g-w,p.y-h/2],["middle",p.x,p.y-g-3*u,p.x-w/2,p.y-g-h],["middle",p.x,p.y+g+px*.9*u,p.x-w/2,p.y+g],
+        ["start",p.x+g*.8,p.y-g*.8,p.x+g*.8,p.y-g*.8-h],["end",p.x-g*.8,p.y-g*.8,p.x-g*.8-w,p.y-g*.8-h],["start",p.x+g*.8,p.y+g*.8+px*.9*u,p.x+g*.8,p.y+g*.8],["end",p.x-g*.8,p.y+g*.8+px*.9*u,p.x-g*.8-w,p.y+g*.8]];
+      for(const [an,x,y,x0,y0] of cands){
+        const rect={x0:x0-2*u,y0,x1:x0+w,y1:y0+h};
+        if(inside(rect)&&!taken.some(q=>hit(rect,q))){ taken.push(rect); return `<text x="${f(x+(an==="start"?3*u:an==="end"?-3*u:0))}" y="${f(y)}" text-anchor="${an}" font-size="${f(px*u)}" stroke-width="${f(4*u)}" font-weight="${wt}">${esc(t)}</text>`; }
+      }
+    }
+    return "";
+  };
+  // pins first (under the labels)
   dests.forEach((c,i)=>{ if(!c) return; const p=proj(c.lat,c.lon), on=i===sel;
-    out.push(`<g class="mdest" data-i="${i}"><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/>
-    <text x="${f(p.x)}" y="${f(p.y+(on?-18:-14)*u)}" text-anchor="middle" font-size="${f((on?15:13)*u)}" stroke-width="${f(4*u)}">${esc(c.city)} · ${eur(cur.list[i].flights)}</text></g>`); });
+    out.push(`<g class="mdest" data-i="${i}"><title>${esc(c.city)}: ${eur(cur.list[i].flights)}</title><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/></g>`); });
   O.forEach((c,k)=>{ if(!c) return; const p=proj(c.lat,c.lon);
-    out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(8*u)}" fill="${COLH[k]}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(3*u)}" fill="#fff"/><text x="${f(p.x)}" y="${f(p.y+22*u)}" text-anchor="middle" font-size="${f(13*u)}" stroke-width="${f(4*u)}">${esc(c.city)}</text>`); });
-  dyn.innerHTML=out.join("");
+    out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(8*u)}" fill="${COLH[k]}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(3*u)}" fill="#fff"/>`); });
+  // labels by priority: origins, selected destination, then the rest from cheapest
+  O.forEach((c,k)=>{ if(c) labels.push(place(proj(c.lat,c.lon),8,[c.city],13,700)); });
+  if(dests[sel]) labels.push(place(proj(dests[sel].lat,dests[sel].lon),12,[`${dests[sel].city} · ${eur(cur.list[sel].flights)}`,dests[sel].city],15,700));
+  dests.forEach((c,i)=>{ if(c&&i!==sel) labels.push(place(proj(c.lat,c.lon),9,[`${c.city} · ${eur(cur.list[i].flights)}`,c.city],12.5,650)); });
+  dyn.innerHTML=out.join("")+labels.join("");
 }
 const COLH=["#D9690B","#0E8C7A","#6C4BD6","#C2306B","#2F7DD1"];
 let worldMode=false;
@@ -408,15 +452,29 @@ $("lf").addEventListener("submit",async ev=>{
   if(!d1||!d2||d2<=d1) return err("Controlla le date: il ritorno deve essere dopo l'andata.");
   const nights=Math.round((new Date(d2)-new Date(d1))/864e5), N=grp.reduce((s,g)=>s+g.k,0);
   scanSeq++; const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
-  $("lout").innerHTML='<p class="lnote">Sto confrontando le città con i voli reali. Può richiedere fino a un minuto.</p>';
+  $("lout").innerHTML='<p class="lnote">Cerco i voli reali: i primi risultati arrivano in pochi secondi.</p>';
+  cur=null; const my=scanSeq, origins=grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6));
+  const post=extra=>fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({origins,departDate:d1,returnDate:d2,limit:10,lang:"it",...extra}),signal:AbortSignal.timeout(58000)})
+    .then(async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||"Errore"); return j;});
+  // a quick pass on the best-placed cities answers in seconds; the full pass then completes the ranking
+  const quick=post({maxCandidates:6}).catch(()=>null), full=post({});
+  full.catch(()=>{});
   try{
-    const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({origins:grp.map(g=>byName.get(g.name.toLowerCase()).codes.slice(0,6)),departDate:d1,returnDate:d2,limit:10,lang:"it"})});
-    const j=await r.json();
-    if(!r.ok) throw new Error(j.error||"Errore");
-    paint(j,grp,N,nights,d1,d2,cap); shareState(grp,d1,d2,cap);
-  }catch(e){ $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
-  finally{ go.disabled=false; go.textContent=goLabel(); }
+    shareState(grp,d1,d2,cap);
+    const q=await quick;
+    if(my!==scanSeq) return;
+    let shown=false;
+    if(q&&(q.results||[]).length){ paint(q,grp,N,nights,d1,d2,cap,true); shown=true; go.textContent="Cerco altre città…"; }
+    try{
+      const j=await full; if(my!==scanSeq) return;
+      paint(j,grp,N,nights,d1,d2,cap,false);
+    }catch(e){
+      if(my!==scanSeq) return;
+      if(shown){ const sb=document.querySelector(".sharebar span"); if(sb) sb.textContent+=" (risultati parziali: la ricerca completa non ha risposto)"; }
+      else { $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
+    }
+  }finally{ if(my===scanSeq){ go.disabled=false; go.textContent=goLabel(); } }
 });
 
 
@@ -471,7 +529,7 @@ async function runFlex(grp,cap){
       if(my===scanSeq) draw();
     }
   };
-  await Promise.all([worker(),worker()]);
+  await Promise.all([worker(),worker(),worker()]);
   if(my!==scanSeq) return;
   items.forEach(x=>{if(x.st==="wait"||x.st==="run") x.st="err";});
   draw(); go.disabled=false; go.textContent=goLabel();
@@ -491,15 +549,24 @@ function pkgCalc(x,a,N,nights){
   return {rooms,cars,days,hotel,car,total:x.flights+hotel+car};
 }
 function pkgHtml(i,x){
-  const a=cur.add[i], c=pkgCalc(x,a,cur.N,cur.nights);
-  return `<div class="pkg-top"><b>Il tuo pacchetto</b><span class="lv" role="group" aria-label="Livello del pacchetto">${TIERS.map(([k,t])=>`<button type="button" data-tier="${k}" aria-pressed="${a.tier===k}">${t}</button>`).join("")}</span></div>
-  <ul class="pkg-lines">
-    <li><span>Voli, prezzi reali</span><b>${eur(x.flights)}</b></li>
-    <li><label><input type="checkbox" data-add="hotel" ${a.hotel?"checked":""}> Hotel <small>${c.rooms} camere doppie, ${cur.nights} notti</small></label><b>${a.hotel?eur(c.hotel):"—"}</b></li>
-    <li><label><input type="checkbox" data-add="car" ${a.car?"checked":""}> Auto <small>${c.cars} ${c.cars>1?"auto":"auto"} da 4 posti, ${c.days} giorni</small></label><b>${a.car?eur(c.car):"—"}</b></li>
-  </ul>
-  <div class="pkg-total"><span>Totale stimato${a.hotel||a.car?"":" (solo voli)"}</span><b>${eur(c.total)}</b></div>`;
+  const a=cur.add[i], c=pkgCalc(x,a,cur.N,cur.nights), open=!!cur.open[i];
+  const what=["voli",a.hotel&&"hotel",a.car&&"auto"].filter(Boolean).join(" + ");
+  const tier=TIERS.find(t=>t[0]===a.tier)[1];
+  return `<button type="button" class="pkg-toggle" data-pkgtoggle aria-expanded="${open}" aria-controls="pk${i}"><span class="chev" aria-hidden="true"></span><span class="pkg-t"><b>Il tuo pacchetto</b><small>${what} · ${tier}</small></span><span class="pkg-sum">${eur(c.total)}</span><span class="pkg-hint">${open?"Chiudi":"Modifica"}</span></button>
+  <div class="pkg-body" id="pk${i}" ${open?"":"hidden"}>
+    <div class="pkg-top"><span>Livello</span><span class="lv" role="group" aria-label="Livello del pacchetto">${TIERS.map(([k,t])=>`<button type="button" data-tier="${k}" aria-pressed="${a.tier===k}">${t}</button>`).join("")}</span></div>
+    <ul class="pkg-lines">
+      <li><span>Voli, prezzi reali</span><b>${eur(x.flights)}</b></li>
+      <li><label><input type="checkbox" data-add="hotel" ${a.hotel?"checked":""}> Hotel <small>${c.rooms} camere doppie, ${cur.nights} notti</small></label><b>${a.hotel?eur(c.hotel):"—"}</b></li>
+      <li><label><input type="checkbox" data-add="car" ${a.car?"checked":""}> Auto <small>${c.cars} auto da 4 posti, ${c.days} giorni</small></label><b>${a.car?eur(c.car):"—"}</b></li>
+    </ul>
+    <div class="pkg-total"><span>Totale stimato${a.hotel||a.car?"":" (solo voli)"}</span><b>${eur(c.total)}</b></div>
+  </div>`;
 }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-pkgtoggle]"); if(!t||!cur) return;
+  const box=t.closest(".pkg"), i=+box.dataset.i; cur.open[i]=!cur.open[i]; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector("[data-pkgtoggle]").focus();
+});
 document.addEventListener("click",e=>{
   const t=e.target.closest(".pkg [data-tier]"); if(!t||!cur) return;
   const box=t.closest(".pkg"), i=+box.dataset.i; cur.add[i].tier=t.dataset.tier; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-tier="${t.dataset.tier}"]`).focus();
@@ -508,7 +575,8 @@ document.addEventListener("change",e=>{
   const c=e.target.closest(".pkg [data-add]"); if(!c||!cur) return;
   const box=c.closest(".pkg"), i=+box.dataset.i, k=c.dataset.add; cur.add[i][k]=c.checked; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-add="${k}"]`).focus();
 });
-function paint(j,grp,N,nights,d1,d2,cap=0){
+function paint(j,grp,N,nights,d1,d2,cap=0,pending=false){
+  const prev=cur&&cur.list?Object.fromEntries(cur.list.map((x,i)=>[x.r.destination.code,{a:cur.add[i],o:cur.open[i]}])):{}, prevSel=cur&&cur.list&&cur.list[sel]?cur.list[sel].r.destination.code:null;
   const list=(j.results||[]).map(r=>{
     const T=r.travelers||[r.travelerA,r.travelerB];
     const flights=T.reduce((s,l,i)=>s+l.price*grp[i].k,0);
@@ -520,9 +588,9 @@ function paint(j,grp,N,nights,d1,d2,cap=0){
   }).sort((a,b)=>(a.over.length>0)-(b.over.length>0)||a.flights-b.flights).slice(0,5);
   if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
-  cur={list,grp,N,nights,add:list.map(()=>({tier:"eco",hotel:true,car:false}))}; sel=0; worldMode=false;
+  cur={list,grp,N,nights,add:list.map(x=>(prev[x.r.destination.code]||{}).a||{tier:"eco",hotel:true,car:false}),open:list.map(x=>!!(prev[x.r.destination.code]||{}).o)}; const ps=list.findIndex(x=>x.r.destination.code===prevSel); sel=ps>=0?ps:0; worldMode=false;
   const within=list.filter(x=>!x.over.length).length;
-  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}</span><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></div>`+list.map((x,i)=>{
+  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}${pending?" · sto cercando altre città…":""}</span><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></div>`+list.map((x,i)=>{
     const d=x.r.destination;
     const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span>${cap&&cap<maxP?`<span class="cap" style="left:${cap/maxP*100}%"></span>`:""}</span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
@@ -534,8 +602,8 @@ function paint(j,grp,N,nights,d1,d2,cap=0){
     <div class="pkg" data-i="${i}">${pkgHtml(i,x)}</div>
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
   }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. Hotel e auto sono stime: il prezzo esatto lo vedi su Booking e Kayak con le stesse date.</p>`;
-  choose(0,false);
-  $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
+  choose(sel,false);
+  if(!pending||!prevSel) $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
 }
 })();
 </script>
