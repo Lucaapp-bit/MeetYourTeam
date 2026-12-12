@@ -388,23 +388,24 @@ function drawDyn(v){
     for(const t of texts){
       const w=(tw(t,px)+10)*u, h=(px+6)*u, g=(r+5)*u;
       const cands=[["start",p.x+g,p.y+px*.35*u,p.x+g,p.y-h/2],["end",p.x-g,p.y+px*.35*u,p.x-g-w,p.y-h/2],["middle",p.x,p.y-g-3*u,p.x-w/2,p.y-g-h],["middle",p.x,p.y+g+px*.9*u,p.x-w/2,p.y+g],
-        ["start",p.x+g*.8,p.y-g*.8,p.x+g*.8,p.y-g*.8-h],["end",p.x-g*.8,p.y-g*.8,p.x-g*.8-w,p.y-g*.8-h],["start",p.x+g*.8,p.y+g*.8+px*.9*u,p.x+g*.8,p.y+g*.8],["end",p.x-g*.8,p.y+g*.8+px*.9*u,p.x-g*.8-w,p.y+g*.8]];
+        ["start",p.x+g*.8,p.y-g*.8,p.x+g*.8,p.y-g*.8-h],["end",p.x-g*.8,p.y-g*.8,p.x-g*.8-w,p.y-g*.8-h],["start",p.x+g*.8,p.y+g*.8+px*.9*u,p.x+g*.8,p.y+g*.8],["end",p.x-g*.8,p.y+g*.8+px*.9*u,p.x-g*.8-w,p.y+g*.8],
+        ["start",p.x+g*2,p.y+px*.35*u,p.x+g*2,p.y-h/2],["end",p.x-g*2,p.y+px*.35*u,p.x-g*2-w,p.y-h/2],["middle",p.x,p.y-g*2.2,p.x-w/2,p.y-g*2.2-h+3*u],["middle",p.x,p.y+g*2.2+px*.9*u,p.x-w/2,p.y+g*2.2]];
       for(const [an,x,y,x0,y0] of cands){
         const rect={x0:x0-2*u,y0,x1:x0+w,y1:y0+h};
-        if(inside(rect)&&!taken.some(q=>hit(rect,q))){ taken.push(rect); return `<text x="${f(x+(an==="start"?3*u:an==="end"?-3*u:0))}" y="${f(y)}" text-anchor="${an}" font-size="${f(px*u)}" stroke-width="${f(4*u)}" font-weight="${wt}">${esc(t)}</text>`; }
+        if(inside(rect)&&!taken.some(q=>hit(rect,q))){ taken.push(rect); return `<rect x="${f(rect.x0)}" y="${f(rect.y0)}" width="${f(rect.x1-rect.x0)}" height="${f(rect.y1-rect.y0)}" rx="${f(5*u)}" fill="#fff" fill-opacity=".88"/><text x="${f(x+(an==="start"?3*u:an==="end"?-3*u:0))}" y="${f(y)}" text-anchor="${an}" font-size="${f(px*u)}" stroke="none" font-weight="${wt}">${esc(t)}</text>`; }
       }
     }
     return "";
   };
   // pins first (under the labels)
   dests.forEach((c,i)=>{ if(!c) return; const p=proj(c.lat,c.lon), on=i===sel;
-    out.push(`<g class="mdest" data-i="${i}"><title>${esc(c.city)}: ${eur(cur.list[i].flights)}</title><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/></g>`); });
+    out.push(`<g class="mdest" data-i="${i}"><title>${esc(c.city)}</title><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f((on?12:9)*u)}" fill="${on?"#fff":"#12264A"}" stroke="#12264A" stroke-width="${f(3*u)}"/>${on?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(5*u)}" fill="#12264A"/>`:""}<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(18*u)}" fill="transparent"/></g>`); });
   O.forEach((c,k)=>{ if(!c) return; const p=proj(c.lat,c.lon);
     out.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(8*u)}" fill="${COLH[k]}"/><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(3*u)}" fill="#fff"/>`); });
-  // labels by priority: origins, selected destination, then the rest from cheapest
-  O.forEach((c,k)=>{ if(c) labels.push(place(proj(c.lat,c.lon),8,[c.city],13,700)); });
-  if(dests[sel]) labels.push(place(proj(dests[sel].lat,dests[sel].lon),12,[`${dests[sel].city} · ${eur(cur.list[sel].flights)}`,dests[sel].city],15,700));
-  dests.forEach((c,i)=>{ if(c&&i!==sel) labels.push(place(proj(c.lat,c.lon),9,[`${c.city} · ${eur(cur.list[i].flights)}`,c.city],12.5,650)); });
+  // labels by priority: destinations first (selected, then the rest), then the departure cities. Names only, no prices.
+  if(dests[sel]) labels.push(place(proj(dests[sel].lat,dests[sel].lon),12,[dests[sel].city],15,800));
+  dests.forEach((c,i)=>{ if(c&&i!==sel) labels.push(place(proj(c.lat,c.lon),9,[c.city],14,750)); });
+  O.forEach((c,k)=>{ if(c) labels.push(place(proj(c.lat,c.lon),8,[c.city],12.5,650)); });
   dyn.innerHTML=out.join("")+labels.join("");
 }
 const COLH=["#D9690B","#0E8C7A","#6C4BD6","#C2306B","#2F7DD1"];
