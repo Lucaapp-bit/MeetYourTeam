@@ -200,6 +200,11 @@ section.tool{padding-block:8px 72px}
 .srt{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .srt b{font:700 1.5rem var(--head)}
 
+.sbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ai{background:var(--paper);border:2px solid var(--ink);border-left:10px solid var(--gate);border-radius:var(--r);padding:16px 20px;font-size:1.05rem;display:grid;gap:6px}
+.ai[hidden]{display:none}
+.ai small{color:var(--ink2);font-size:.85rem}
+
 /* tendina aeroporti */
 .cwrap{position:relative;min-width:0}
 .cdd{position:absolute;left:0;right:-60px;top:calc(100% + 4px);z-index:30;margin:0;padding:4px;list-style:none;background:var(--paper);border:2px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);max-height:280px;overflow:auto}
@@ -576,6 +581,19 @@ function shareState(grp,d1,d2,cap){
   try{history.replaceState(null,"","?"+q);}catch(e){}
 }
 document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ai]"); if(!b||!cur) return;
+  const box=$("lai"), top=cur.list.slice(0,3), N=cur.N;
+  b.disabled=true; b.textContent="Scrivo…";
+  const body={people:N,nights:cur.nights,cap:cur.cap||null,dests:top.map(x=>({city:x.r.destination.city,total:x.flights,perPerson:x.flights/N,over:x.over,travelers:x.T.map((l,k)=>({from:cur.grp[k].name,price:l.price}))}))};
+  try{
+    const r=await fetch("/api/explain",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error||"errore");
+    box.hidden=false; box.textContent=j.text; box.dataset.src=j.source;
+    const note=document.createElement("small"); note.textContent=j.source==="ai"?"Testo scritto da un modello AI a partire dai numeri sopra, che sono stati ricontrollati.":"Riepilogo automatico dei numeri sopra."; box.appendChild(note);
+  }catch(x){ box.hidden=false; box.textContent="Non riesco a scrivere il riepilogo ora. I numeri nelle schede restano validi."; }
+  b.disabled=false; b.textContent="Spiegami la scelta";
+});
+document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-copy]"); if(!b) return;
   try{await navigator.clipboard.writeText(location.href); b.textContent="Link copiato";}catch(x){window.prompt("Copia il link del report:",location.href);}
   setTimeout(()=>{b.textContent="Copia link del report";},2200);
@@ -684,9 +702,9 @@ function paint(j,grp,N,nights,d1,d2,cap=0,pending=false){
   }).sort((a,b)=>(a.over.length>0)-(b.over.length>0)||a.flights-b.flights).slice(0,5);
   if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
-  cur={list,grp,N,nights,add:list.map(x=>(prev[x.r.destination.code]||{}).a||{tier:"eco",hotel:true,car:false}),open:list.map(x=>!!(prev[x.r.destination.code]||{}).o)}; const ps=list.findIndex(x=>x.r.destination.code===prevSel); sel=ps>=0?ps:0; worldMode=false;
+  cur={list,grp,N,nights,cap,add:list.map(x=>(prev[x.r.destination.code]||{}).a||{tier:"eco",hotel:true,car:false}),open:list.map(x=>!!(prev[x.r.destination.code]||{}).o)}; const ps=list.findIndex(x=>x.r.destination.code===prevSel); sel=ps>=0?ps:0; worldMode=false;
   const within=list.filter(x=>!x.over.length).length;
-  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}${pending?" · sto cercando altre città…":""}</span><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></div>`+list.map((x,i)=>{
+  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}${pending?" · sto cercando altre città…":""}</span><span class="sbtns"><button type="button" class="cta ghost sm" data-ai>Spiegami la scelta</button><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></span></div><div class="ai" id="lai" aria-live="polite" hidden></div>`+list.map((x,i)=>{
     const d=x.r.destination;
     const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span>${cap&&cap<maxP?`<span class="cap" style="left:${cap/maxP*100}%"></span>`:""}</span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
