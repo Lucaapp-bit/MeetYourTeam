@@ -66,8 +66,7 @@ function create(container, opts = {}) {
   { const n = 1400, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(40 + Math.random() * 20); a.set([v.x, v.y, v.z], i * 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3));
     scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xaecbff, size: 1.3, sizeAttenuation: false, transparent: true, opacity: .55, depthWrite: false }))); }
-  window.__mytTex = window.__mytTex || fetch("/world.json").then(r => r.json()).then(landTexture);
-  window.__mytTex.then(t => { mat.uniforms.map.value = t; }).catch(() => {});
+  fetch("/world.json").then(r => r.json()).then(w => { mat.uniforms.map.value = landTexture(w); }).catch(() => {});
 
   const dyn = new THREE.Object3D(); spin.add(dyn);
   let state = { origins: [], dests: [], sel: 0 }, pins = [], rings = [], arcs = [], labels = [], hits = [], pinMeshes = [];
@@ -124,14 +123,14 @@ function create(container, opts = {}) {
   // trascinamento + click sulle mete
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null;
   const hitAt = (x, y) => { const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.idx : -1; };
-  if (!opts.story) container.addEventListener("pointerdown", e => { if (e.target.closest("button,a,input,select,form,label")) return; drag = { x: e.clientX, y: e.clientY, moved: 0, t: e.pointerType }; });
-  if (!opts.story) window.addEventListener("pointermove", e => {
+  container.addEventListener("pointerdown", e => { if (e.target.closest("button,a,input,select,form,label")) return; drag = { x: e.clientX, y: e.clientY, moved: 0, t: e.pointerType }; });
+  window.addEventListener("pointermove", e => {
     if (!drag) { if (e.target === canvas || container.contains(e.target)) canvas.style.cursor = hitAt(e.clientX, e.clientY) >= 0 ? "pointer" : "grab"; return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
     if (drag.moved > 5) { const k = .0042 * dist / 3; const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(drag.t === "touch" ? 0 : dy * k, dx * k, 0, "XYZ")); spin.quaternion.premultiply(q); tq.copy(spin.quaternion); canvas.style.cursor = "grabbing"; }
   });
-  if (!opts.story) window.addEventListener("pointerup", e => { if (drag && drag.moved <= 5 && (e.target === canvas || container.contains(e.target))) { const i = hitAt(e.clientX, e.clientY); if (i >= 0 && opts.onPick) opts.onPick(i); } drag = null; });
-  canvas.style.touchAction = "pan-y"; if (opts.story) canvas.style.cursor = "default";
+  window.addEventListener("pointerup", e => { if (drag && drag.moved <= 5 && (e.target === canvas || container.contains(e.target))) { const i = hitAt(e.clientX, e.clientY); if (i >= 0 && opts.onPick) opts.onPick(i); } drag = null; });
+  canvas.style.touchAction = "pan-y";
 
   // etichette: priorità alla meta scelta, poi le partenze, poi le altre mete; niente sovrapposizioni
   const v3 = new THREE.Vector3(), rects = [];
@@ -146,12 +145,11 @@ function create(container, opts = {}) {
       const s = sp.get(o); if (!s.front) { o.el.style.opacity = 0; return; }
       const w = o.el.offsetWidth || 70, h = o.el.offsetHeight || 22, g = 12;
       const cands = [[s.x + g, s.y - h / 2], [s.x - g - w, s.y - h / 2], [s.x - w / 2, s.y - g - h], [s.x - w / 2, s.y + g], [s.x + g, s.y - h - 6], [s.x + g, s.y + 6], [s.x - g - w, s.y - h - 6], [s.x - g - w, s.y + 6]];
-      const ok = cands.find(c => { const r = { x0: c[0], y0: c[1], x1: c[0] + w, y1: c[1] + h }; return r.x0 > 4 && r.x1 < W - 4 && r.y0 > 4 && r.y1 < H - 4 && !placed.some(p => hit(r, p)) && !rects.some(p => p.own !== o && hit(r, p)); });
+      const ok = cands.find(c => { const r = { x0: c[0], y0: c[1], x1: c[0] + w, y1: c[1] + h }; return r.x0 > 4 && r.x1 < W - 4 && r.y0 > 4 && r.y1 < H - 4 && !placed.some(p => hit(r, p)) && (o.el.classList.contains("sel") || !rects.some(p => p.own !== o && hit(r, p))); });
       if (!ok) { o.el.style.opacity = 0; return; }
       placed.push({ x0: ok[0], y0: ok[1], x1: ok[0] + w, y1: ok[1] + h }); o.el.style.opacity = 1; o.el.style.transform = `translate(${ok[0].toFixed(1)}px,${ok[1].toFixed(1)}px)`;
     });
   }
-  let man = null; // modo scroll: { prog, ring }
   let vis = true, raf = 0, last = performance.now();
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(container);
   function loop(now) {
@@ -160,26 +158,15 @@ function create(container, opts = {}) {
     if (!drag || drag.moved <= 5) { const k = 1 - Math.exp(-dt * 3.2); if (!reduced()) { spin.quaternion.slerp(tq, k); dist += (distT - dist) * k; } }
     cam.position.set(0, 0, dist);
     const wpp = 2 * TAN * dist / H; holder.position.set(cx * wpp, -cy * wpp, 0);
-    const time = (now - t0) / 1000, ip = reduced() ? 1 : Math.min(1, (now - intro) / 1400), e = man ? man.prog : 1 - Math.pow(1 - ip, 3);
+    const time = (now - t0) / 1000, ip = reduced() ? 1 : Math.min(1, (now - intro) / 1400), e = 1 - Math.pow(1 - ip, 3);
     arcs.forEach(m => { m.uniforms.uTime.value = time; m.uniforms.uProg.value = e; });
     const ks = Math.min(1.5, Math.max(.45, dist / 3.2)); pinMeshes.forEach(m => m.scale.setScalar(ks));
-    rings.forEach(r => { const p = reduced() ? .3 : (time * .55 + r.ph) % 1; r.m.scale.setScalar((.8 + p * 3.2) * ks); r.m.material.opacity = (1 - p) * .9 * (man ? man.ring : 1); });
+    rings.forEach(r => { const p = reduced() ? .3 : (time * .55 + r.ph) % 1; r.m.scale.setScalar((.8 + p * 3.2) * ks); r.m.material.opacity = (1 - p) * .9; });
     spin.updateMatrixWorld(true); holder.updateMatrixWorld(true); cam.updateMatrixWorld(true);
     renderer.render(scene, cam); placeLabels();
     raf = requestAnimationFrame(loop);
   }
   raf = requestAnimationFrame(loop);
-  // scroll: p da 0 a 1. 0 = mondo intero, poi la camera scende sulla regione, gli archi si disegnano, l'anello si accende
-  function scrub(p) {
-    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const z = sm(0, .45, p), q0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 20 * D2R).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (-90 - 70) * D2R));
-    man = { prog: sm(.35, .72, p), ring: sm(.7, .9, p) };
-    tq.copy(q0).slerp(finalQ, z); distT = 4.6 + (fitDist - 4.6) * z;
-    labels.forEach(l => l.el.style.visibility = p > .08 ? "visible" : "hidden");
-  }
-  let fitDist = 3, finalQ = new THREE.Quaternion();
-  const _set = set;
-  function setStory(s) { _set(s); fitDist = distT; finalQ = tq.clone(); man = { prog: 0, ring: 0 }; scrub(0); spin.quaternion.copy(tq); dist = distT; }
-  return { set, setStory, scrub, destroy() { cancelAnimationFrame(raf); renderer.dispose(); canvas.remove(); labelsEl.remove(); } };
+  return { set, destroy() { cancelAnimationFrame(raf); renderer.dispose(); canvas.remove(); labelsEl.remove(); } };
 }
 window.MytGlobe = { create };
