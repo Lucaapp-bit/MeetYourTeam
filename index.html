@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{var c=document.createElement("canvas");if(c.getContext("webgl2")||c.getContext("webgl"))document.documentElement.classList.add("gl")}catch(e){}</script>
 <title>Meetyourteam</title>
-<meta name="description" content="Dove far incontrare il team senza pagare voli di troppo: il confronto dei costi dei voli per un offsite, con tetto di spesa e equità tra i partecipanti.">
+<meta id="metad" name="description" content="Where should your team meet? Compare real flight costs for an offsite, with a budget cap and fair spending across everyone travelling.">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Barlow";font-weight:300;font-style:normal;font-display:swap;src:url(/fonts/barlow-latin-300-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -37,7 +37,11 @@ p{margin:0}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--gate)}
 
 /* testata */
-header.top{display:flex;justify-content:space-between;align-items:center;padding-block:18px;border-bottom:1px solid var(--edge)}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px;border-bottom:1px solid var(--edge)}
+.topr{display:flex;align-items:center;gap:20px}
+.langsel{display:inline-flex}
+.langsel select{font:600 .95rem var(--body);color:var(--ink);background-color:var(--stock);border:1px solid var(--edge);border-radius:4px;padding:0 30px 0 12px;min-height:44px;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23EAF0FF' stroke-width='2.2' stroke-linecap='square'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.langsel select:focus-visible{outline:2px solid var(--gate);outline-offset:2px}
 .logo{display:flex;align-items:center;gap:12px;font:800 1.6rem/1 var(--head);letter-spacing:.005em}
 .logo i{position:relative;width:34px;height:22px;display:inline-block}
 .logo i::before,.logo i::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%}
@@ -262,6 +266,8 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:.9rem;border-top:1px 
   .steps li p{grid-column:2}
 }
 @media (max-width:640px){
+  header.top{flex-wrap:wrap;row-gap:4px}
+  .topr{gap:14px}
   .inc{grid-template-columns:minmax(0,1fr)}
   .opt{padding:44px 16px 18px}
   .opt.top{padding-left:12px}
@@ -425,47 +431,47 @@ footer{border-top:1px solid var(--edge)}
 <body>
 <div class="stage" id="stage">
 <div class="wrap">
-  <header class="top"><div class="logo"><i></i>Meetyourteam</div><a class="navlink" href="#prova">Report su misura</a></header>
+  <header class="top"><div class="logo"><i></i>Meetyourteam</div><div class="topr"><a class="navlink" href="#prova" data-i18n="nav">Custom report</a><label class="langsel"><span class="sr" data-i18n="langLabel">Language</span><select id="lang"><option value="en">English</option><option value="it">Italiano</option><option value="fr">Français</option></select></label></div></header>
 
   <div class="hero">
-    <h1>Dove far incontrare il team senza pagare voli di troppo</h1>
-    <p class="lead">Indica da dove parte ogni persona. Vedi subito le città più convenienti per tutto il gruppo, con prezzi reali dei voli e un pacchetto con hotel.</p>
+    <h1 data-i18n="h1">Where to bring the team together without overpaying for flights</h1>
+    <p class="lead" data-i18n="lead">Tell us where each person flies from. Instantly see the cheapest cities for the whole group, with real flight prices and a package that includes a hotel.</p>
   </div>
 
   <section id="calcola" class="tool">
     <div class="tool-grid">
       <form id="lf" class="lf card" novalidate>
-        <div class="fh"><h2>Il tuo team</h2><span id="lsum" class="lsum" aria-live="polite"></span></div>
+        <div class="fh"><h2 data-i18n="yourTeam">Your team</h2><span id="lsum" class="lsum" aria-live="polite"></span></div>
         <div class="lf-b">
-        <div class="lcols" aria-hidden="true"><span>Da dove partono</span><span>Persone</span></div>
+        <div class="lcols" aria-hidden="true"><span data-i18n="from">Departing from</span><span data-i18n="people">People</span></div>
         <div id="lrows" class="lrows"></div>
-        <button type="button" class="addbtn" id="ladd">+ Aggiungi un'altra città</button>
-        <div class="seg" role="group" aria-label="Tipo di date">
-          <button type="button" id="sfix" aria-pressed="true">Date fisse</button>
-          <button type="button" id="sflex" aria-pressed="false">Date flessibili</button>
+        <button type="button" class="addbtn" id="ladd" data-i18n="addCity">+ Add another city</button>
+        <div class="seg" role="group" aria-label="Date type" data-i18n-aria="dateType">
+          <button type="button" id="sfix" aria-pressed="true" data-i18n="fixed">Fixed dates</button>
+          <button type="button" id="sflex" aria-pressed="false" data-i18n="flexible">Flexible dates</button>
         </div>
         <div class="dates" id="dfix">
-          <label>Andata<input type="date" id="ld1" required></label>
-          <label>Ritorno<input type="date" id="ld2" required></label>
+          <label><span data-i18n="out">Outbound</span><input type="date" id="ld1" required></label>
+          <label><span data-i18n="back">Return</span><input type="date" id="ld2" required></label>
         </div>
         <div class="dates3" id="dflex" hidden>
-          <label>Prossimi<select id="fmon"><option value="1">1 mese</option><option value="2" selected>2 mesi</option><option value="3">3 mesi</option></select></label>
-          <label>Partenza<select id="fdow"><option value="4">Giovedì</option><option value="5" selected>Venerdì</option><option value="6">Sabato</option></select></label>
-          <label>Durata<select id="fnig"><option value="2">2 notti</option><option value="3" selected>3 notti</option><option value="4">4 notti</option><option value="7">7 notti</option></select></label>
+          <label><span data-i18n="next">Next</span><select id="fmon"><option value="1" data-i18n="m1">1 month</option><option value="2" selected data-i18n="m2">2 months</option><option value="3" data-i18n="m3">3 months</option></select></label>
+          <label><span data-i18n="dep">Departs</span><select id="fdow"><option value="4" data-i18n="d4">Thursday</option><option value="5" selected data-i18n="d5">Friday</option><option value="6" data-i18n="d6">Saturday</option></select></label>
+          <label><span data-i18n="len">Length</span><select id="fnig"><option value="2" data-i18n="n2">2 nights</option><option value="3" selected data-i18n="n3">3 nights</option><option value="4" data-i18n="n4">4 nights</option><option value="7" data-i18n="n7">7 nights</option></select></label>
         </div>
         </div>
         <div class="stub">
-        <label class="budl">Tetto di spesa per persona <small>voli, facoltativo</small><input type="number" id="lbud" min="1" inputmode="numeric" placeholder="Es. 150 €"></label>
-        <button class="cta big" id="lgo" type="submit">Confronta le mete</button>
-        <p class="fine">Prezzi reali dei voli, andata e ritorno. Gratis e senza registrazione.</p>
+        <label class="budl"><span data-i18n="budget">Budget cap per person</span> <small data-i18n="budSub">flights, optional</small><input type="number" id="lbud" min="1" inputmode="numeric" placeholder="e.g. €150" data-i18n-ph="budPh"></label>
+        <button class="cta big" id="lgo" type="submit">Compare destinations</button>
+        <p class="fine" data-i18n="fine">Real flight prices, round trip. Free, no sign-up.</p>
         <p id="lerr" class="lerr" role="alert" hidden></p>
         </div>
       </form>
       <div class="mapcol" id="mapcol">
-        <div class="gwrap" id="gwrap" role="img" aria-label="Globo 3D con le città di partenza e le mete"></div>
-        <div class="map"><svg id="lmap" role="img" aria-label="Mappa del mondo con le città di partenza e le mete"><g id="lland"></g><g id="ldyn"></g></svg></div>
-        <button type="button" class="zoom" id="lworld" hidden>Vedi il mondo</button>
-        <div class="gopts" id="gopts" hidden role="group" aria-label="Mete confrontate"></div>
+        <div class="gwrap" id="gwrap" role="img" aria-label="3D globe with departure cities and destinations" data-i18n-aria="globeAria"></div>
+        <div class="map"><svg id="lmap" role="img" aria-label="World map with departure cities and destinations" data-i18n-aria="mapAria"><g id="lland"></g><g id="ldyn"></g></svg></div>
+        <button type="button" class="zoom" id="lworld" hidden>See the world</button>
+        <div class="gopts" id="gopts" hidden role="group" aria-label="Compared destinations" data-i18n-aria="goptsAria"></div>
       </div>
     </div>
   </section>
@@ -474,64 +480,230 @@ footer{border-top:1px solid var(--edge)}
   <section class="tool results"><div id="lout" class="opts" aria-live="polite"></div></section>
 
   <section class="info">
-    <h2>Come funziona</h2>
+    <h2 data-i18n="how">How it works</h2>
     <ol class="steps">
-      <li><span class="n" aria-hidden="true">1</span><h3>Indichi il team</h3><p>Le città di partenza, quante persone partono da ognuna e le date del viaggio.</p></li>
-      <li><span class="n" aria-hidden="true">2</span><h3>Confrontiamo le mete</h3><p>Cerchiamo i voli reali per ogni gruppo verso decine di città e le ordiniamo per costo totale del team.</p></li>
-      <li><span class="n" aria-hidden="true">3</span><h3>Scegli e prenoti</h3><p>Vedi il pacchetto con hotel e prenoti volo, hotel e auto dai link già pronti con le tue date.</p></li>
+      <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1h">Add your team</h3><p data-i18n="s1p">Departure cities, how many people leave from each, and the trip dates.</p></li>
+      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2h">We compare destinations</h3><p data-i18n="s2p">We search real flights for every group to dozens of cities and rank them by total team cost.</p></li>
+      <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3h">Pick and book</h3><p data-i18n="s3p">See the package with hotel and book flights, hotel and car from ready-made links with your dates.</p></li>
     </ol>
   </section>
 
   <section class="info">
-    <h2>Cosa vedi per ogni meta</h2>
+    <h2 data-i18n="incH">What you see for each destination</h2>
     <ul class="inc">
-      <li><b>Costo del team e a testa</b><span>Prezzi reali dei voli per tutto il gruppo, andata e ritorno.</span></li>
-      <li><b>Chi spende di più</b><span>Quanto spende ogni partenza, per scegliere una meta equa per tutti.</span></li>
-      <li><b>Pacchetto con hotel</b><span>Voli più camere doppie, in versione economica e standard (hotel stimato).</span></li>
-      <li><b>Mappa interattiva</b><span>Le mete sulla mappa, collegate alle città di partenza.</span></li>
-      <li><b>Link per prenotare</b><span>Un volo per ogni partenza, più hotel su Booking e auto su Kayak con le tue date.</span></li>
-      <li><b>Compagnia e prezzo per persona</b><span>Chi parte da dove, con quale compagnia e quanto spende.</span></li>
+      <li><b data-i18n="i1h">Team and per-person cost</b><span data-i18n="i1p">Real flight prices for the whole group, round trip.</span></li>
+      <li><b data-i18n="i2h">Who spends the most</b><span data-i18n="i2p">What each departure costs, so you can pick a destination that is fair to everyone.</span></li>
+      <li><b data-i18n="i3h">Package with hotel</b><span data-i18n="i3p">Flights plus double rooms, in economy, standard and comfort versions (hotel is estimated).</span></li>
+      <li><b data-i18n="i4h">Interactive map</b><span data-i18n="i4p">The destinations on the map, linked to the departure cities.</span></li>
+      <li><b data-i18n="i5h">Booking links</b><span data-i18n="i5p">One flight per departure, plus a hotel on Booking and a car on Kayak with your dates.</span></li>
+      <li><b data-i18n="i6h">Airline and price per person</b><span data-i18n="i6p">Who flies from where, with which airline and how much they spend.</span></li>
     </ul>
   </section>
 
   <section id="prova" class="last">
     <div class="offer">
       <div>
-        <h2>Serve un report su misura?</h2>
-        <p class="lead" style="margin-top:10px">Per un evento aziendale o un'agenzia preparo io il confronto: mete, date più economiche, hotel e auto con prezzi verificati.</p>
+        <h2 data-i18n="offH">Need a custom report?</h2>
+        <p class="lead" style="margin-top:10px" data-i18n="offP">For a corporate event or an agency I prepare the comparison myself: destinations, cheapest dates, hotel and car with verified prices.</p>
       </div>
       <div class="offer-side">
-        <p class="price">Gratis per i primi eventi</p>
-        <p class="fine">Poi 49–99 € a evento, prezzo indicativo.</p>
-        <a class="cta" href="mailto:luca.ventura33@gmail.com?subject=Report%20su%20misura%20Meetyourteam">Scrivimi il tuo evento</a>
+        <p class="price" data-i18n="offPrice">Free for the first events</p>
+        <p class="fine" data-i18n="offFine">Then €49–99 per event, indicative price.</p>
+        <a class="cta" id="mailcta" href="mailto:luca.ventura33@gmail.com?subject=Custom%20report%20Meetyourteam" data-i18n="offCta">Tell me about your event</a>
       </div>
     </div>
   </section>
 
-  <footer>I prezzi dei voli dipendono da date, disponibilità e fornitori di dati. L'hotel è una stima fino alla prenotazione.</footer>
+  <footer data-i18n="foot">Flight prices depend on dates, availability and data providers. Hotel is an estimate until you book.</footer>
 </div>
-
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=v=>Math.round(v).toLocaleString("it-IT").replace(/\s/g,"\u00A0")+"\u00A0€";
+// ---- i18n: English by default; Italian and French on request (menu in the header)
+const LANGS=["en","it","fr"], LOC={en:"en-GB",it:"it-IT",fr:"fr-FR"};
+const D={
+en:{
+ title:"Meetyourteam", metad:"Where should your team meet? Compare real flight costs for an offsite, with a budget cap and fair spending across everyone travelling.",
+ nav:"Custom report", langLabel:"Language",
+ h1:"Where to bring the team together without overpaying for flights",
+ lead:"Tell us where each person flies from. Instantly see the cheapest cities for the whole group, with real flight prices and a package that includes a hotel.",
+ yourTeam:"Your team", from:"Departing from", people:"People", addCity:"+ Add another city",
+ dateType:"Date type", fixed:"Fixed dates", flexible:"Flexible dates", out:"Outbound", back:"Return",
+ next:"Next", m1:"1 month", m2:"2 months", m3:"3 months", dep:"Departs", d4:"Thursday", d5:"Friday", d6:"Saturday",
+ len:"Length", n2:"2 nights", n3:"3 nights", n4:"4 nights", n7:"7 nights",
+ budget:"Budget cap per person", budSub:"flights, optional", budPh:"e.g. €150",
+ go:"Compare destinations", goFlex:"Find the cheapest dates",
+ fine:"Real flight prices, round trip. Free, no sign-up.",
+ globeAria:"3D globe with departure cities and destinations", mapAria:"World map with departure cities and destinations",
+ world:"See the world", zoomIn:"Zoom in", goptsAria:"Compared destinations",
+ cityAria:"Departure city or airport", cityPh:"City or airport", countAria:"Number of people", removeAria:"Remove this city", noRes:"No results",
+ c1:"Milan", c2:"Istanbul", c3:"London",
+ how:"How it works", s1h:"Add your team", s1p:"Departure cities, how many people leave from each, and the trip dates.",
+ s2h:"We compare destinations", s2p:"We search real flights for every group to dozens of cities and rank them by total team cost.",
+ s3h:"Pick and book", s3p:"See the package with hotel and book flights, hotel and car from ready-made links with your dates.",
+ incH:"What you see for each destination",
+ i1h:"Team and per-person cost", i1p:"Real flight prices for the whole group, round trip.",
+ i2h:"Who spends the most", i2p:"What each departure costs, so you can pick a destination that is fair to everyone.",
+ i3h:"Package with hotel", i3p:"Flights plus double rooms, in economy, standard and comfort versions (hotel is estimated).",
+ i4h:"Interactive map", i4p:"The destinations on the map, linked to the departure cities.",
+ i5h:"Booking links", i5p:"One flight per departure, plus a hotel on Booking and a car on Kayak with your dates.",
+ i6h:"Airline and price per person", i6p:"Who flies from where, with which airline and how much they spend.",
+ offH:"Need a custom report?", offP:"For a corporate event or an agency I prepare the comparison myself: destinations, cheapest dates, hotel and car with verified prices.",
+ offPrice:"Free for the first events", offFine:"Then €49–99 per event, indicative price.", offCta:"Tell me about your event", mailSubj:"Custom report Meetyourteam",
+ foot:"Flight prices depend on dates, availability and data providers. Hotel is an estimate until you book.",
+ sum:(n,c)=>`${n} ${n===1?"person":"people"} from ${c} cities`,
+ errNF:n=>`Can't find "${n}". Pick a city or an airport from the list.`, errPick:"Pick a city for every group.", errDup:"Departure cities must be different.",
+ errDates:"Check the dates: the return must be after the outbound.", errNoDates:"No dates in the chosen period.", errSvc:"The service isn't responding. Try again in a moment.",
+ busy:"Searching prices…", busyMsg:"Searching real flights: the first results arrive within a few seconds.", goMore:"Searching more cities…", busyDates:"Searching dates…",
+ partial:" (partial results: the full search did not respond)",
+ ai:"Explain the choice", aiBusy:"Writing…", aiAi:"Text written by an AI model from the numbers above, which were double-checked.", aiTpl:"Automatic summary of the numbers above.",
+ aiFail:"Couldn't write the summary right now. The numbers on the cards are still valid.", copy:"Copy report link", copied:"Link copied", copyPrompt:"Copy the report link:",
+ gp:x=>`${x} each`, cheapest:"cheapest", overCap:"over budget", details:c=>`See details for ${c}`,
+ compared:n=>`${n} ${n===1?"destination":"destinations"} compared`, within:(w,cap)=>`, ${w} within the ${cap} per-person cap`, pendingTxt:" · searching more cities…",
+ tot:(N,x)=>`flights for ${N} ${N===1?"person":"people"} · ${x} each`,
+ ribbonBest:"Cheapest flights for the team", ribbonMore:x=>`+${x} vs. the first`, overTag:n=>`Over budget: ${n}`, okTag:"Within budget for everyone",
+ flightFrom:n=>`Flight from ${n}`, newTab:" (opens in a new tab)", hotelLink:"Hotel on Booking", carLink:"Car on Kayak",
+ note:"Flights are real prices per person, round trip. Hotel and car are estimates: you'll see the exact price on Booking and Kayak with the same dates.",
+ pkgT:"Your package", wf:"flights", wh:"hotel", wc:"car", tEco:"Economy", tStd:"Standard", tCom:"Comfort", close:"Close", edit:"Edit",
+ level:"Level", levelAria:"Package level", flightsReal:"Flights, real prices", hotelLbl:"Hotel", carLbl:"Car",
+ hotelSub:(r,n)=>`${r} double ${r===1?"room":"rooms"}, ${n} ${n===1?"night":"nights"}`, carSub:(c,d)=>`${c} ${c===1?"car":"cars"} seating 4, ${d} ${d===1?"day":"days"}`,
+ totalEst:"Estimated total", onlyFlights:" (flights only)",
+ wait:"Waiting…", none:"No flight for everyone", errRow:"Error, try again", cheapTag:"Cheapest", seeDest:"See destinations",
+ checked:(d,n)=>`Checked ${d} of ${n} dates…`, scanTitle:N=>`Cheapest dates for ${N} ${N===1?"person":"people"}`, scanSave:x=>`: picking the first saves ${x} vs. the most expensive`,
+ noDest:"No destination has flights for every group on those dates. Try different dates."
+},
+it:{
+ title:"Meetyourteam", metad:"Dove far incontrare il team senza pagare voli di troppo: il confronto dei costi dei voli per un offsite, con tetto di spesa e equità tra i partecipanti.",
+ nav:"Report su misura", langLabel:"Lingua",
+ h1:"Dove far incontrare il team senza pagare voli di troppo",
+ lead:"Indica da dove parte ogni persona. Vedi subito le città più convenienti per tutto il gruppo, con prezzi reali dei voli e un pacchetto con hotel.",
+ yourTeam:"Il tuo team", from:"Da dove partono", people:"Persone", addCity:"+ Aggiungi un'altra città",
+ dateType:"Tipo di date", fixed:"Date fisse", flexible:"Date flessibili", out:"Andata", back:"Ritorno",
+ next:"Prossimi", m1:"1 mese", m2:"2 mesi", m3:"3 mesi", dep:"Partenza", d4:"Giovedì", d5:"Venerdì", d6:"Sabato",
+ len:"Durata", n2:"2 notti", n3:"3 notti", n4:"4 notti", n7:"7 notti",
+ budget:"Tetto di spesa per persona", budSub:"voli, facoltativo", budPh:"Es. 150 €",
+ go:"Confronta le mete", goFlex:"Trova le date più economiche",
+ fine:"Prezzi reali dei voli, andata e ritorno. Gratis e senza registrazione.",
+ globeAria:"Globo 3D con le città di partenza e le mete", mapAria:"Mappa del mondo con le città di partenza e le mete",
+ world:"Vedi il mondo", zoomIn:"Avvicina", goptsAria:"Mete confrontate",
+ cityAria:"Città o aeroporto di partenza", cityPh:"Città o aeroporto", countAria:"Numero di persone", removeAria:"Togli questa città", noRes:"Nessun risultato",
+ c1:"Milano", c2:"Istanbul", c3:"Londra",
+ how:"Come funziona", s1h:"Indichi il team", s1p:"Le città di partenza, quante persone partono da ognuna e le date del viaggio.",
+ s2h:"Confrontiamo le mete", s2p:"Cerchiamo i voli reali per ogni gruppo verso decine di città e le ordiniamo per costo totale del team.",
+ s3h:"Scegli e prenoti", s3p:"Vedi il pacchetto con hotel e prenoti volo, hotel e auto dai link già pronti con le tue date.",
+ incH:"Cosa vedi per ogni meta",
+ i1h:"Costo del team e a testa", i1p:"Prezzi reali dei voli per tutto il gruppo, andata e ritorno.",
+ i2h:"Chi spende di più", i2p:"Quanto spende ogni partenza, per scegliere una meta equa per tutti.",
+ i3h:"Pacchetto con hotel", i3p:"Voli più camere doppie, in versione economica, standard e comfort (hotel stimato).",
+ i4h:"Mappa interattiva", i4p:"Le mete sulla mappa, collegate alle città di partenza.",
+ i5h:"Link per prenotare", i5p:"Un volo per ogni partenza, più hotel su Booking e auto su Kayak con le tue date.",
+ i6h:"Compagnia e prezzo per persona", i6p:"Chi parte da dove, con quale compagnia e quanto spende.",
+ offH:"Serve un report su misura?", offP:"Per un evento aziendale o un'agenzia preparo io il confronto: mete, date più economiche, hotel e auto con prezzi verificati.",
+ offPrice:"Gratis per i primi eventi", offFine:"Poi 49–99 € a evento, prezzo indicativo.", offCta:"Scrivimi il tuo evento", mailSubj:"Report su misura Meetyourteam",
+ foot:"I prezzi dei voli dipendono da date, disponibilità e fornitori di dati. L'hotel è una stima fino alla prenotazione.",
+ sum:(n,c)=>`${n} ${n===1?"persona":"persone"} da ${c} città`,
+ errNF:n=>`Non trovo "${n}". Scegli una città o un aeroporto dalla lista.`, errPick:"Scegli una città per ogni gruppo.", errDup:"Le città di partenza devono essere diverse.",
+ errDates:"Controlla le date: il ritorno deve essere dopo l'andata.", errNoDates:"Nessuna data nel periodo scelto.", errSvc:"Il servizio non risponde. Riprova tra poco.",
+ busy:"Cerco i prezzi…", busyMsg:"Cerco i voli reali: i primi risultati arrivano in pochi secondi.", goMore:"Cerco altre città…", busyDates:"Cerco le date…",
+ partial:" (risultati parziali: la ricerca completa non ha risposto)",
+ ai:"Spiegami la scelta", aiBusy:"Scrivo…", aiAi:"Testo scritto da un modello AI a partire dai numeri sopra, che sono stati ricontrollati.", aiTpl:"Riepilogo automatico dei numeri sopra.",
+ aiFail:"Non riesco a scrivere il riepilogo ora. I numeri nelle schede restano validi.", copy:"Copia link del report", copied:"Link copiato", copyPrompt:"Copia il link del report:",
+ gp:x=>`${x} a testa`, cheapest:"più economica", overCap:"sopra il tetto", details:c=>`Vedi i dettagli di ${c}`,
+ compared:n=>`${n} ${n===1?"meta confrontata":"mete confrontate"}`, within:(w,cap)=>`, ${w} entro il tetto di ${cap} a persona`, pendingTxt:" · sto cercando altre città…",
+ tot:(N,x)=>`voli per ${N} ${N===1?"persona":"persone"} · ${x} a testa`,
+ ribbonBest:"Voli più economici per il team", ribbonMore:x=>`+${x} rispetto alla prima`, overTag:n=>`Sopra il tetto: ${n}`, okTag:"Entro il tetto per tutti",
+ flightFrom:n=>`Volo da ${n}`, newTab:" (si apre in una nuova scheda)", hotelLink:"Hotel su Booking", carLink:"Auto su Kayak",
+ note:"I voli sono prezzi reali per persona, andata e ritorno. Hotel e auto sono stime: il prezzo esatto lo vedi su Booking e Kayak con le stesse date.",
+ pkgT:"Il tuo pacchetto", wf:"voli", wh:"hotel", wc:"auto", tEco:"Economico", tStd:"Standard", tCom:"Comfort", close:"Chiudi", edit:"Modifica",
+ level:"Livello", levelAria:"Livello del pacchetto", flightsReal:"Voli, prezzi reali", hotelLbl:"Hotel", carLbl:"Auto",
+ hotelSub:(r,n)=>`${r} ${r===1?"camera doppia":"camere doppie"}, ${n} ${n===1?"notte":"notti"}`, carSub:(c,d)=>`${c} auto da 4 posti, ${d} ${d===1?"giorno":"giorni"}`,
+ totalEst:"Totale stimato", onlyFlights:" (solo voli)",
+ wait:"In attesa…", none:"Nessun volo per tutti", errRow:"Errore, riprova", cheapTag:"Più economica", seeDest:"Vedi le mete",
+ checked:(d,n)=>`Ho controllato ${d} date su ${n}…`, scanTitle:N=>`Date più economiche per ${N} ${N===1?"persona":"persone"}`, scanSave:x=>`: scegliendo la prima risparmi ${x} rispetto alla più cara`,
+ noDest:"Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date."
+},
+fr:{
+ title:"Meetyourteam", metad:"Où réunir votre équipe ? Comparez le coût réel des vols pour un séminaire, avec plafond de budget et équité entre tous les participants.",
+ nav:"Rapport sur mesure", langLabel:"Langue",
+ h1:"Où réunir l'équipe sans payer trop cher les vols",
+ lead:"Indiquez d'où part chaque personne. Découvrez aussitôt les villes les plus avantageuses pour tout le groupe, avec les prix réels des vols et un forfait avec hôtel.",
+ yourTeam:"Votre équipe", from:"Villes de départ", people:"Personnes", addCity:"+ Ajouter une autre ville",
+ dateType:"Type de dates", fixed:"Dates fixes", flexible:"Dates flexibles", out:"Aller", back:"Retour",
+ next:"Prochains", m1:"1 mois", m2:"2 mois", m3:"3 mois", dep:"Départ", d4:"Jeudi", d5:"Vendredi", d6:"Samedi",
+ len:"Durée", n2:"2 nuits", n3:"3 nuits", n4:"4 nuits", n7:"7 nuits",
+ budget:"Plafond par personne", budSub:"vols, facultatif", budPh:"Ex. 150 €",
+ go:"Comparer les destinations", goFlex:"Trouver les dates les moins chères",
+ fine:"Prix réels des vols, aller-retour. Gratuit et sans inscription.",
+ globeAria:"Globe 3D avec les villes de départ et les destinations", mapAria:"Carte du monde avec les villes de départ et les destinations",
+ world:"Voir le monde", zoomIn:"Zoom", goptsAria:"Destinations comparées",
+ cityAria:"Ville ou aéroport de départ", cityPh:"Ville ou aéroport", countAria:"Nombre de personnes", removeAria:"Retirer cette ville", noRes:"Aucun résultat",
+ c1:"Milan", c2:"Istanbul", c3:"London",
+ how:"Comment ça marche", s1h:"Indiquez l'équipe", s1p:"Les villes de départ, le nombre de personnes pour chacune et les dates du voyage.",
+ s2h:"Nous comparons les destinations", s2p:"Nous cherchons les vols réels de chaque groupe vers des dizaines de villes et les classons selon le coût total de l'équipe.",
+ s3h:"Choisissez et réservez", s3p:"Consultez le forfait avec hôtel et réservez vol, hôtel et voiture via des liens prêts à l'emploi avec vos dates.",
+ incH:"Ce que vous voyez pour chaque destination",
+ i1h:"Coût de l'équipe et par personne", i1p:"Prix réels des vols pour tout le groupe, aller-retour.",
+ i2h:"Qui dépense le plus", i2p:"Ce que coûte chaque départ, pour choisir une destination équitable pour tous.",
+ i3h:"Forfait avec hôtel", i3p:"Vols plus chambres doubles, en version économique, standard et confort (hôtel estimé).",
+ i4h:"Carte interactive", i4p:"Les destinations sur la carte, reliées aux villes de départ.",
+ i5h:"Liens de réservation", i5p:"Un vol par départ, plus l'hôtel sur Booking et la voiture sur Kayak avec vos dates.",
+ i6h:"Compagnie et prix par personne", i6p:"Qui part d'où, avec quelle compagnie et combien chacun dépense.",
+ offH:"Besoin d'un rapport sur mesure ?", offP:"Pour un événement d'entreprise ou une agence, je prépare moi-même la comparaison : destinations, dates les moins chères, hôtel et voiture avec des prix vérifiés.",
+ offPrice:"Gratuit pour les premiers événements", offFine:"Ensuite 49–99 € par événement, prix indicatif.", offCta:"Décrivez-moi votre événement", mailSubj:"Rapport sur mesure Meetyourteam",
+ foot:"Les prix des vols dépendent des dates, de la disponibilité et des fournisseurs de données. L'hôtel est une estimation jusqu'à la réservation.",
+ sum:(n,c)=>`${n} ${n===1?"personne":"personnes"} depuis ${c} villes`,
+ errNF:n=>`Je ne trouve pas « ${n} ». Choisissez une ville ou un aéroport dans la liste.`, errPick:"Choisissez une ville pour chaque groupe.", errDup:"Les villes de départ doivent être différentes.",
+ errDates:"Vérifiez les dates : le retour doit être après l'aller.", errNoDates:"Aucune date dans la période choisie.", errSvc:"Le service ne répond pas. Réessayez dans un instant.",
+ busy:"Recherche des prix…", busyMsg:"Recherche des vols réels : les premiers résultats arrivent en quelques secondes.", goMore:"Recherche d'autres villes…", busyDates:"Recherche des dates…",
+ partial:" (résultats partiels : la recherche complète n'a pas répondu)",
+ ai:"Expliquer le choix", aiBusy:"Rédaction…", aiAi:"Texte rédigé par un modèle d'IA à partir des chiffres ci-dessus, qui ont été revérifiés.", aiTpl:"Résumé automatique des chiffres ci-dessus.",
+ aiFail:"Impossible de rédiger le résumé pour le moment. Les chiffres des cartes restent valables.", copy:"Copier le lien du rapport", copied:"Lien copié", copyPrompt:"Copiez le lien du rapport :",
+ gp:x=>`${x} par personne`, cheapest:"la moins chère", overCap:"au-dessus du plafond", details:c=>`Voir le détail : ${c}`,
+ compared:n=>`${n} ${n===1?"destination comparée":"destinations comparées"}`, within:(w,cap)=>`, ${w} dans le plafond de ${cap} par personne`, pendingTxt:" · recherche d'autres villes…",
+ tot:(N,x)=>`vols pour ${N} ${N===1?"personne":"personnes"} · ${x} par personne`,
+ ribbonBest:"Vols les moins chers pour l'équipe", ribbonMore:x=>`+${x} par rapport à la première`, overTag:n=>`Au-dessus du plafond : ${n}`, okTag:"Dans le plafond pour tous",
+ flightFrom:n=>`Vol depuis ${n}`, newTab:" (s'ouvre dans un nouvel onglet)", hotelLink:"Hôtel sur Booking", carLink:"Voiture sur Kayak",
+ note:"Les vols sont des prix réels par personne, aller-retour. L'hôtel et la voiture sont des estimations : le prix exact figure sur Booking et Kayak avec les mêmes dates.",
+ pkgT:"Votre forfait", wf:"vols", wh:"hôtel", wc:"voiture", tEco:"Économique", tStd:"Standard", tCom:"Confort", close:"Fermer", edit:"Modifier",
+ level:"Niveau", levelAria:"Niveau du forfait", flightsReal:"Vols, prix réels", hotelLbl:"Hôtel", carLbl:"Voiture",
+ hotelSub:(r,n)=>`${r} ${r===1?"chambre double":"chambres doubles"}, ${n} ${n===1?"nuit":"nuits"}`, carSub:(c,d)=>`${c} ${c===1?"voiture":"voitures"} de 4 places, ${d} ${d===1?"jour":"jours"}`,
+ totalEst:"Total estimé", onlyFlights:" (vols seuls)",
+ wait:"En attente…", none:"Aucun vol pour tous", errRow:"Erreur, réessayez", cheapTag:"La moins chère", seeDest:"Voir les destinations",
+ checked:(d,n)=>`${d} dates vérifiées sur ${n}…`, scanTitle:N=>`Dates les moins chères pour ${N} ${N===1?"personne":"personnes"}`, scanSave:x=>` : en choisissant la première, vous économisez ${x} par rapport à la plus chère`,
+ noDest:"Aucune destination n'a de vols pour tous les groupes à ces dates. Essayez d'autres dates."
+}};
+let lang=(()=>{try{const q=new URLSearchParams(location.search).get("lang"); if(LANGS.includes(q)) return q; const s=localStorage.getItem("myt_lang"); if(LANGS.includes(s)) return s;}catch(e){} return "en";})();
+const T=(k,...a)=>{const v=(D[lang]&&D[lang][k])!==undefined?D[lang][k]:D.en[k]; return typeof v==="function"?v(...a):v;};
+const apiLang=()=>lang==="it"?"it":"en";   // the price backend names cities in Italian or English
+const eur=v=>{const n=Math.round(v).toLocaleString(LOC[lang]).replace(/\s/g,"\u00A0"); return lang==="en"?"€"+n:n+"\u00A0€";};
+function applyStatic(){
+  const de=document.documentElement; de.lang=lang;
+  document.title=T("title"); const m=document.getElementById("metad"); if(m) m.setAttribute("content",T("metad"));
+  document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=T(e.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.i18nAria)));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.setAttribute("placeholder",T(e.dataset.i18nPh)));
+  const mc=document.getElementById("mailcta"); if(mc) mc.href="mailto:luca.ventura33@gmail.com?subject="+encodeURIComponent(T("mailSubj"));
+  const sel=document.getElementById("lang"); if(sel) sel.value=lang;
+}
+applyStatic();
 const COL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)"];
 let cities=[], byName=new Map();
-fetch("/api/airports?all=1").then(r=>r.json()).then(l=>{
-  cities=l; l.forEach(c=>byName.set(c.city.toLowerCase(),c));
-  setTimeout(()=>{ if(typeof restore==="function") restore(); },0);
+// the city list follows the language: Italian names for Italian, English names otherwise
+const loadCities=()=>fetch("/api/airports?all=1&lang="+apiLang()).then(r=>r.json()).then(l=>{
+  cities=l; byName=new Map(); l.forEach(c=>byName.set(c.city.toLowerCase(),c));
 }).catch(()=>{});
+loadCities().then(()=>{ setTimeout(()=>restore(),0); setTimeout(()=>paintMap(false),300); });
 const rows=$("lrows");
 function recolor(){[...rows.children].forEach((r,i)=>r.querySelector(".dotc").style.background=COL[i]);}
-function sum(){const n=[...rows.querySelectorAll(".lk")].reduce((t,i)=>t+(parseInt(i.value)||0),0);$("lsum").textContent=`${n} persone da ${rows.children.length} città`;$("ladd").hidden=rows.children.length>=5;}
+function sum(){const n=[...rows.querySelectorAll(".lk")].reduce((t,i)=>t+(parseInt(i.value)||0),0);$("lsum").textContent=T("sum",n,rows.children.length);$("ladd").hidden=rows.children.length>=5;}
 function addRow(city="",k=2){
   if(rows.children.length>=5) return;
   const d=document.createElement("div"); d.className="lrow";
   d.innerHTML=`<span class="dotc" style="background:${COL[rows.children.length]}"></span>
-  <div class="cwrap"><input class="lc" role="combobox" aria-label="Città o aeroporto di partenza" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(city)}" placeholder="Città o aeroporto"><ul class="cdd" role="listbox" hidden></ul></div>
-  <input type="number" class="lk" aria-label="Numero di persone" min="1" max="200" value="${k}">
-  <button type="button" class="lx" aria-label="Togli questa città">×</button>`;
+  <div class="cwrap"><input class="lc" role="combobox" aria-label="${T("cityAria")}" data-i18n-aria="cityAria" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(city)}" placeholder="${T("cityPh")}" data-i18n-ph="cityPh"><ul class="cdd" role="listbox" hidden></ul></div>
+  <input type="number" class="lk" aria-label="${T("countAria")}" data-i18n-aria="countAria" min="1" max="200" value="${k}">
+  <button type="button" class="lx" aria-label="${T("removeAria")}" data-i18n-aria="removeAria">×</button>`;
   d.querySelector(".lx").onclick=()=>{ if(rows.children.length>2){ d.remove(); recolor(); sum(); paintMap(true);} };
   d.querySelector(".lk").addEventListener("input",sum);
   rows.appendChild(d); sum(); wireCombo(d);
@@ -553,13 +725,13 @@ function wireCombo(r){
     if(act>=0){inp.setAttribute("aria-activedescendant",dd.children[act].id);dd.children[act].scrollIntoView({block:"nearest"});}};
   const pick=o=>{inp.value=o.text;r._sel={text:o.text,city:o.city,codes:o.codes.slice(0,6)};close();cur=null;paintMap(true);};
   const draw=()=>{
-    dd.innerHTML=opts.length?opts.map((o,i)=>`<li role="option" id="${id}-${i}" data-i="${i}" class="${o.type==="airport"&&o.codes.length===1&&o.label!==o.city?"ap":"ct"}"><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></li>`).join(""):'<li class="none" role="option" aria-disabled="true">Nessun risultato</li>';
+    dd.innerHTML=opts.length?opts.map((o,i)=>`<li role="option" id="${id}-${i}" data-i="${i}" class="${o.type==="airport"&&o.codes.length===1&&o.label!==o.city?"ap":"ct"}"><b>${esc(o.label)}</b><small>${esc(lang==="fr"?String(o.sub).replace("all airports","tous les aéroports"):o.sub)}</small></li>`).join(""):`<li class="none" role="option" aria-disabled="true">${T("noRes")}</li>`;
     dd.hidden=false; inp.setAttribute("aria-expanded","true"); act=-1;
   };
   inp.addEventListener("input",()=>{
     r._sel=null; clearTimeout(t); const q=inp.value.trim(); if(q.length<2){close();return;}
     const my=++ddSeq; t=setTimeout(async()=>{
-      try{const res=await fetch("/api/airports?q="+encodeURIComponent(q)+"&lang=it"); const j=await res.json(); if(document.activeElement!==inp) return; opts=Array.isArray(j)?j:[]; draw();}catch(e){close();}
+      try{const res=await fetch("/api/airports?q="+encodeURIComponent(q)+"&lang="+apiLang()); const j=await res.json(); if(document.activeElement!==inp) return; opts=Array.isArray(j)?j:[]; draw();}catch(e){close();}
     },160);
   });
   inp.addEventListener("keydown",e=>{
@@ -572,7 +744,7 @@ function wireCombo(r){
   dd.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]"); if(li){e.preventDefault();pick(opts[+li.dataset.i]);}});
   inp.addEventListener("blur",()=>setTimeout(close,120));
 }
-addRow("Milano",5); addRow("Istanbul",4); addRow("Londra",3);
+addRow(T("c1"),5); addRow(T("c2"),4); addRow(T("c3"),3);
 
 const VW=1000,VH=660,ASP=VW/VH,RR=VW/(2*Math.PI),NS="http://www.w3.org/2000/svg";
 const proj=(la,lo)=>({x:(lo+180)*VW/360,y:-RR*Math.log(Math.tan(Math.PI/4+la*Math.PI/360))});
@@ -664,7 +836,7 @@ function paintMap(anim){
   cancelAnimationFrame(fly);
   const pts=[...originRecs(),...(cur?cur.list.map(x=>recByCode(x.r.destination.code)):[])].filter(Boolean).map(c=>proj(c.lat,c.lon));
   const t=worldMode?{...WORLD}:target(pts), from={...view};
-  $("lworld").hidden=!pts.length||worldMode&&false; $("lworld").textContent=worldMode?"Avvicina":"Vedi il mondo";
+  $("lworld").hidden=!pts.length||worldMode&&false; $("lworld").textContent=worldMode?T("zoomIn"):T("world");
   if(!anim||reduce()||Math.abs(from.x-t.x)+Math.abs(from.w-t.w)<.5){setView(t);drawDyn(t);return;}
   const cx0=from.x+from.w/2,cy0=from.y+from.h/2,cx1=t.x+t.w/2,cy1=t.y+t.h/2,t0=performance.now();
   const step=now=>{const k=Math.min(1,(now-t0)/800),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -677,7 +849,7 @@ function renderGopts(){
   if(!cur||!cur.list.length){box.hidden=true;box.innerHTML="";return;}
   const N=cur.N;
   box.hidden=false;
-  box.innerHTML=cur.list.map((x,i)=>`<button type="button" class="gopt${i===sel?" on":""}" data-g="${i}" aria-pressed="${i===sel}"><b>${esc(x.r.destination.city)}</b><span class="gp">${eur(x.flights)}</span><small>${eur(x.flights/N)} a testa${i===0?" · più economica":""}${x.over.length?" · sopra il tetto":""}</small></button>`).join("")+`<button type="button" class="gdet" data-gdet>Vedi i dettagli di ${esc(cur.list[sel].r.destination.city)}</button>`;
+  box.innerHTML=cur.list.map((x,i)=>`<button type="button" class="gopt${i===sel?" on":""}" data-g="${i}" aria-pressed="${i===sel}"><b>${esc(dn(x.r.destination))}</b><span class="gp">${eur(x.flights)}</span><small>${T("gp",eur(x.flights/N))}${i===0?" · "+T("cheapest"):""}${x.over.length?" · "+T("overCap"):""}</small></button>`).join("")+`<button type="button" class="gdet" data-gdet>${esc(T("details",dn(cur.list[sel].r.destination)))}</button>`;
 }
 function choose(i,scroll){
   sel=i; renderGopts(); document.querySelectorAll("#lout .opt[data-i]").forEach(o=>o.classList.toggle("top",+o.dataset.i===i));
@@ -695,33 +867,52 @@ $("ladd").addEventListener("click",()=>paintMap(true));
 window.addEventListener("resize",()=>paintMap(false));
 
 setTimeout(()=>paintMap(false),0);
-fetch("/api/airports?all=1").then(()=>setTimeout(()=>paintMap(false),300)).catch(()=>{});
 $("ladd").onclick=()=>addRow();
+const dn=d=>{const c=recByCode(d.code);return c?c.city:d.city;};   // destination name in the current language
+let scanRedraw=null;
+function setLang(l){
+  if(l===lang||!LANGS.includes(l)) return;
+  const keep=[...rows.children].map(r=>{const x=rowSel(r), o=x&&recByCode(x.codes[0]); return x&&o&&o.city===x.text?x.codes:null;});   // rows that hold a plain city name
+  lang=l;
+  try{localStorage.setItem("myt_lang",l);}catch(e){}
+  try{const u=new URL(location.href); u.searchParams.set("lang",l); history.replaceState(null,"",u);}catch(e){}
+  applyStatic(); sum(); err(""); if(!$("lgo").disabled) $("lgo").textContent=goLabel();
+  loadCities().then(()=>{
+    [...rows.children].forEach((r,i)=>{ if(!keep[i]) return; const o=recByCode(keep[i][0]); if(!o) return; r.querySelector(".lc").value=o.city; r._sel={text:o.city,city:o.city,codes:o.codes.slice(0,6)}; });
+    if(cur&&cur.grp.length===rows.children.length){
+      cur.grp.forEach((g,k)=>{const x=rowSel(rows.children[k]); g.name=rows.children[k].querySelector(".lc").value.trim(); if(x) g.city=x.city;});
+      paint({results:cur.list.map(x=>x.r)},cur.grp,cur.N,cur.nights,cur.d1,cur.d2,cur.cap,false,true);
+    } else if(!cur&&scanRedraw&&$("lout").querySelector(".scan")) scanRedraw();
+    paintMap(false);
+  });
+}
+$("lang").addEventListener("change",e=>setLang(e.target.value));
 const iso=d=>d.toISOString().slice(0,10);
 const t=new Date(); t.setDate(t.getDate()+60); $("ld1").value=iso(t); t.setDate(t.getDate()+3); $("ld2").value=iso(t);
 $("ld1").min=iso(new Date());
 let flex=false, scanSeq=0;
-const goLabel=()=>flex?"Trova le date più economiche":"Confronta le mete";
+const goLabel=()=>flex?T("goFlex"):T("go");
 function setFlex(v){flex=v;$("sfix").setAttribute("aria-pressed",String(!v));$("sflex").setAttribute("aria-pressed",String(v));$("dfix").hidden=v;$("dflex").hidden=!v;$("lgo").textContent=goLabel();}
 $("sfix").onclick=()=>setFlex(false); $("sflex").onclick=()=>setFlex(true);
+$("lgo").textContent=goLabel();
 function err(m){ const e=$("lerr"); e.textContent=m||""; e.hidden=!m; }
 $("lf").addEventListener("submit",async ev=>{
   ev.preventDefault(); err("");
   const grp=[...rows.children].map(r=>{const x=rowSel(r);return {name:r.querySelector(".lc").value.trim(),k:Math.max(1,parseInt(r.querySelector(".lk").value)||1),codes:x?x.codes:null,city:x?x.city:null};});
   const miss=grp.find(g=>!g.codes);
-  if(miss) return err(miss.name?`Non trovo "${miss.name}". Scegli una città o un aeroporto dalla lista.`:"Scegli una città per ogni gruppo.");
-  if(new Set(grp.map(g=>g.city.toLowerCase())).size<grp.length) return err("Le città di partenza devono essere diverse.");
+  if(miss) return err(miss.name?T("errNF",miss.name):T("errPick"));
+  if(new Set(grp.map(g=>g.city.toLowerCase())).size<grp.length) return err(T("errDup"));
   const cap=Math.max(0,parseInt($("lbud").value)||0);
   if(flex) return runFlex(grp,cap);
   const d1=$("ld1").value,d2=$("ld2").value;
-  if(!d1||!d2||d2<=d1) return err("Controlla le date: il ritorno deve essere dopo l'andata.");
+  if(!d1||!d2||d2<=d1) return err(T("errDates"));
   const nights=Math.round((new Date(d2)-new Date(d1))/864e5), N=grp.reduce((s,g)=>s+g.k,0);
-  scanSeq++; const go=$("lgo"); go.disabled=true; go.textContent="Cerco i prezzi…";
-  $("lout").innerHTML='<p class="lnote">Cerco i voli reali: i primi risultati arrivano in pochi secondi.</p>';
+  scanSeq++; scanRedraw=null; const go=$("lgo"); go.disabled=true; go.textContent=T("busy");
+  $("lout").innerHTML=`<p class="lnote">${T("busyMsg")}</p>`;
   cur=null; const my=scanSeq, origins=grp.map(g=>g.codes);
   const post=extra=>fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({origins,departDate:d1,returnDate:d2,limit:10,lang:"it",...extra}),signal:AbortSignal.timeout(58000)})
-    .then(async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||"Errore"); return j;});
+    body:JSON.stringify({origins,departDate:d1,returnDate:d2,limit:10,lang:apiLang(),...extra}),signal:AbortSignal.timeout(58000)})
+    .then(async r=>{const j=await r.json(); if(!r.ok) throw new Error("svc"); return j;});
   // a quick pass on the best-placed cities answers in seconds; the full pass then completes the ranking
   const quick=post({maxCandidates:6}).catch(()=>null), full=post({});
   full.catch(()=>{});
@@ -730,21 +921,21 @@ $("lf").addEventListener("submit",async ev=>{
     const q=await quick;
     if(my!==scanSeq) return;
     let shown=false;
-    if(q&&(q.results||[]).length){ paint(q,grp,N,nights,d1,d2,cap,true); shown=true; go.textContent="Cerco altre città…"; }
+    if(q&&(q.results||[]).length){ paint(q,grp,N,nights,d1,d2,cap,true); shown=true; go.textContent=T("goMore"); }
     try{
       const j=await full; if(my!==scanSeq) return;
       paint(j,grp,N,nights,d1,d2,cap,false);
     }catch(e){
       if(my!==scanSeq) return;
-      if(shown){ const sb=document.querySelector(".sharebar span"); if(sb) sb.textContent+=" (risultati parziali: la ricerca completa non ha risposto)"; }
-      else { $("lout").innerHTML=""; err(e.message||"Il servizio non risponde. Riprova tra poco."); }
+      if(shown){ const sb=document.querySelector(".sharebar span"); if(sb) sb.textContent+=T("partial"); }
+      else { $("lout").innerHTML=""; err(T("errSvc")); }
     }
   }finally{ if(my===scanSeq){ go.disabled=false; go.textContent=goLabel(); } }
 });
 
 
 function shareState(grp,d1,d2,cap){
-  const q=new URLSearchParams({o:grp.map(g=>g.name+"|"+g.codes.join(",")+":"+g.k).join("~"),d:d1,r:d2}); if(cap) q.set("g",cap);
+  const q=new URLSearchParams({o:grp.map(g=>g.name+"|"+g.codes.join(",")+":"+g.k).join("~"),d:d1,r:d2}); if(cap) q.set("g",cap); if(lang!=="en") q.set("lang",lang);
   try{history.replaceState(null,"","?"+q);}catch(e){}
 }
 document.addEventListener("click",e=>{
@@ -754,20 +945,20 @@ document.addEventListener("click",e=>{
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-ai]"); if(!b||!cur) return;
   const box=$("lai"), top=cur.list.slice(0,3), N=cur.N;
-  b.disabled=true; b.textContent="Scrivo…";
-  const body={people:N,nights:cur.nights,cap:cur.cap||null,dests:top.map(x=>({city:x.r.destination.city,total:x.flights,perPerson:x.flights/N,over:x.over,travelers:x.T.map((l,k)=>({from:cur.grp[k].name,price:l.price}))}))};
+  b.disabled=true; b.textContent=T("aiBusy");
+  const body={lang,people:N,nights:cur.nights,cap:cur.cap||null,dests:top.map(x=>({city:dn(x.r.destination),total:x.flights,perPerson:x.flights/N,over:x.over,travelers:x.T.map((l,k)=>({from:cur.grp[k].name,price:l.price}))}))};
   try{
     const r=await fetch("/api/explain",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
     const j=await r.json(); if(!r.ok) throw new Error(j.error||"errore");
     box.hidden=false; box.textContent=j.text; box.dataset.src=j.source;
-    const note=document.createElement("small"); note.textContent=j.source==="ai"?"Testo scritto da un modello AI a partire dai numeri sopra, che sono stati ricontrollati.":"Riepilogo automatico dei numeri sopra."; box.appendChild(note);
-  }catch(x){ box.hidden=false; box.textContent="Non riesco a scrivere il riepilogo ora. I numeri nelle schede restano validi."; }
-  b.disabled=false; b.textContent="Spiegami la scelta";
+    const note=document.createElement("small"); note.textContent=j.source==="ai"?T("aiAi"):T("aiTpl"); box.appendChild(note);
+  }catch(x){ box.hidden=false; box.textContent=T("aiFail"); }
+  b.disabled=false; b.textContent=T("ai");
 });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-copy]"); if(!b) return;
-  try{await navigator.clipboard.writeText(location.href); b.textContent="Link copiato";}catch(x){window.prompt("Copia il link del report:",location.href);}
-  setTimeout(()=>{b.textContent="Copia link del report";},2200);
+  try{await navigator.clipboard.writeText(location.href); b.textContent=T("copied");}catch(x){window.prompt(T("copyPrompt"),location.href);}
+  setTimeout(()=>{b.textContent=T("copy");},2200);
 });
 function restore(){
   const q=new URLSearchParams(location.search), o=q.get("o");
@@ -775,40 +966,41 @@ function restore(){
   const list=o.split("~").slice(0,5).map(t=>{const i=t.lastIndexOf(":"),head=t.slice(0,i),k=Math.min(200,Math.max(1,parseInt(t.slice(i+1))||1)),b=head.lastIndexOf("|");
     const n=b>=0?head.slice(0,b):head, codes=b>=0?head.slice(b+1).split(",").filter(c=>/^[A-Z]{3}$/.test(c)).slice(0,6):null;
     const c=byName.get(n.toLowerCase()); const rec=codes&&codes.length?recByCode(codes[0]):null;
-    return {n,k,sel:codes&&codes.length?{text:n,city:(rec&&rec.city)||n,codes}:c?{text:c.city,city:c.city,codes:c.codes.slice(0,6)}:null};}).filter(x=>x.n&&x.sel);
+    const whole=rec&&codes&&codes.length===rec.codes.slice(0,6).length&&codes.every((z,j)=>z===rec.codes[j]);
+    return {n,k,sel:codes&&codes.length?{text:whole?rec.city:n,city:(rec&&rec.city)||n,codes}:c?{text:c.city,city:c.city,codes:c.codes.slice(0,6)}:null};}).filter(x=>x.n&&x.sel);
   if(list.length<2) return;
-  rows.innerHTML=""; list.forEach(x=>{const d=addRow(x.n,x.k); d._sel=x.sel;}); recolor(); sum();
+  rows.innerHTML=""; list.forEach(x=>{const d=addRow(x.sel.text,x.k); d._sel=x.sel;}); recolor(); sum();
   $("ld1").value=q.get("d"); $("ld2").value=q.get("r"); if(/^\d+$/.test(q.get("g")||"")) $("lbud").value=q.get("g");
   paintMap(false); $("lf").requestSubmit();
 }
 const isoD=d=>d.toISOString().slice(0,10);
 const addD=(b,n)=>{const d=new Date(b+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return isoD(d);};
-const dayFmt=d=>new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+const dayFmt=d=>new Intl.DateTimeFormat(LOC[lang],{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
 async function runFlex(grp,cap){
   const months=+$("fmon").value,dow=+$("fdow").value,nn=+$("fnig").value,N=grp.reduce((t,g)=>t+g.k,0);
   const today=isoD(new Date()),end=addD(today,30*months),dates=[];
   for(let d=addD(today,3);d<=end&&dates.length<8;d=addD(d,1)) if(new Date(d+"T00:00:00Z").getUTCDay()===dow) dates.push([d,addD(d,nn)]);
-  if(!dates.length) return err("Nessuna data nel periodo scelto.");
+  if(!dates.length) return err(T("errNoDates"));
   const my=++scanSeq, items=dates.map(([d,r])=>({d,r,st:"wait",best:null})), go=$("lgo");
-  go.disabled=true; go.textContent="Cerco le date…"; cur=null; paintMap(true); 
+  go.disabled=true; go.textContent=T("busyDates"); cur=null; paintMap(true); 
   const origins=grp.map(g=>g.codes);
   const draw=()=>{
     const done=items.filter(x=>x.st==="ok"||x.st==="none"||x.st==="err").length;
     const ok=items.filter(x=>x.st==="ok").sort((a,b)=>a.best.cost-b.best.cost), rest=items.filter(x=>x.st!=="ok");
     const lo=ok.length?ok[0].best.cost:0, hi=ok.length?ok[ok.length-1].best.cost:0;
-    const row=(x,i)=>x.st==="ok"?`<div class="srow${i===0?" top":""}"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b><small>${esc(x.best.city)} · ${eur(x.best.cost/N)} a testa</small></div><div class="srt"><b>${eur(x.best.cost)}</b>${i===0?'<span class="tag ok">Più economica</span>':`<span class="tag nt">+${eur(x.best.cost-lo)}</span>`}</div><button type="button" class="cta ghost sm" data-pick="${x.d}|${x.r}">Vedi le mete</button></div>`
-      :`<div class="srow dim"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b></div><div class="srt"><small>${x.st==="wait"||x.st==="run"?"In attesa…":x.st==="none"?"Nessun volo per tutti":"Errore, riprova"}</small></div></div>`;
-    $("lout").innerHTML=`<div class="sharebar"><span>${done<items.length?`Ho controllato ${done} date su ${items.length}…`:`Date più economiche per ${N} persone${hi>lo?`: scegliendo la prima risparmi ${eur(hi-lo)} rispetto alla più cara`:""}`}</span></div><div class="scan">${ok.map(row).join("")}${rest.map(x=>row(x,-1)).join("")}</div>`;
+    const row=(x,i)=>x.st==="ok"?`<div class="srow${i===0?" top":""}"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b><small>${esc(dn(x.best.dest))} · ${T("gp",eur(x.best.cost/N))}</small></div><div class="srt"><b>${eur(x.best.cost)}</b>${i===0?`<span class="tag ok">${T("cheapTag")}</span>`:`<span class="tag nt">+${eur(x.best.cost-lo)}</span>`}</div><button type="button" class="cta ghost sm" data-pick="${x.d}|${x.r}">${T("seeDest")}</button></div>`
+      :`<div class="srow dim"><div><b>${dayFmt(x.d)} → ${dayFmt(x.r)}</b></div><div class="srt"><small>${x.st==="wait"||x.st==="run"?T("wait"):x.st==="none"?T("none"):T("errRow")}</small></div></div>`;
+    $("lout").innerHTML=`<div class="sharebar"><span>${done<items.length?T("checked",done,items.length):T("scanTitle",N)+(hi>lo?T("scanSave",eur(hi-lo)):"")}</span></div><div class="scan">${ok.map(row).join("")}${rest.map(x=>row(x,-1)).join("")}</div>`;
   };
-  draw();
+  scanRedraw=draw; draw();
   let next=0, fails=0;
   const worker=async()=>{
     while(my===scanSeq&&next<items.length&&fails<3){
       const it=items[next++]; it.st="run";
       try{
-        const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({origins,departDate:it.d,returnDate:it.r,maxCandidates:4,limit:6,lang:"it"})});
+        const r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({origins,departDate:it.d,returnDate:it.r,maxCandidates:4,limit:6,lang:apiLang()})});
         const j=await r.json(); if(!r.ok) throw new Error(j.error||"Errore");
-        const c=(j.results||[]).map(x=>{const T=x.travelers||[x.travelerA,x.travelerB];return {city:x.destination.city,cost:T.reduce((t,l,i)=>t+l.price*grp[i].k,0),over:cap&&T.some(l=>l.price>cap)};}).filter(x=>!x.over).sort((a,b)=>a.cost-b.cost)[0];
+        const c=(j.results||[]).map(x=>{const T=x.travelers||[x.travelerA,x.travelerB];return {dest:x.destination,cost:T.reduce((t,l,i)=>t+l.price*grp[i].k,0),over:cap&&T.some(l=>l.price>cap)};}).filter(x=>!x.over).sort((a,b)=>a.cost-b.cost)[0];
         it.best=c||null; it.st=c?"ok":"none"; fails=0;
       }catch(e){it.st="err"; fails++;}
       if(my===scanSeq) draw();
@@ -824,7 +1016,7 @@ document.addEventListener("click",e=>{
   const [a,r]=b.dataset.pick.split("|"); $("ld1").value=a; $("ld2").value=r; setFlex(false); $("lf").requestSubmit();
 });
 
-const TIERS=[["eco","Economico"],["std","Standard"],["comfort","Comfort"]];
+const TIERS=()=>[["eco",T("tEco")],["std",T("tStd")],["comfort",T("tCom")]];
 const MULT={eco:.6,std:1,comfort:1.7}, CARDAY={eco:30,std:45,comfort:75};
 function pkgCalc(x,a,N,nights){
   const d=x.r.destination, rooms=Math.ceil(N/2), std=d.hotelNight||90;
@@ -835,17 +1027,17 @@ function pkgCalc(x,a,N,nights){
 }
 function pkgHtml(i,x){
   const a=cur.add[i], c=pkgCalc(x,a,cur.N,cur.nights), open=!!cur.open[i];
-  const what=["voli",a.hotel&&"hotel",a.car&&"auto"].filter(Boolean).join(" + ");
-  const tier=TIERS.find(t=>t[0]===a.tier)[1];
-  return `<button type="button" class="pkg-toggle" data-pkgtoggle aria-expanded="${open}" aria-controls="pk${i}"><span class="chev" aria-hidden="true"></span><span class="pkg-t"><b>Il tuo pacchetto</b><small>${what} · ${tier}</small></span><span class="pkg-sum">${eur(c.total)}</span><span class="pkg-hint">${open?"Chiudi":"Modifica"}</span></button>
+  const what=[T("wf"),a.hotel&&T("wh"),a.car&&T("wc")].filter(Boolean).join(" + ");
+  const tier=TIERS().find(t=>t[0]===a.tier)[1];
+  return `<button type="button" class="pkg-toggle" data-pkgtoggle aria-expanded="${open}" aria-controls="pk${i}"><span class="chev" aria-hidden="true"></span><span class="pkg-t"><b>${T("pkgT")}</b><small>${what} · ${tier}</small></span><span class="pkg-sum">${eur(c.total)}</span><span class="pkg-hint">${open?T("close"):T("edit")}</span></button>
   <div class="pkg-body" id="pk${i}" ${open?"":"hidden"}>
-    <div class="pkg-top"><span>Livello</span><span class="lv" role="group" aria-label="Livello del pacchetto">${TIERS.map(([k,t])=>`<button type="button" data-tier="${k}" aria-pressed="${a.tier===k}">${t}</button>`).join("")}</span></div>
+    <div class="pkg-top"><span>${T("level")}</span><span class="lv" role="group" aria-label="${T("levelAria")}">${TIERS().map(([k,t])=>`<button type="button" data-tier="${k}" aria-pressed="${a.tier===k}">${t}</button>`).join("")}</span></div>
     <ul class="pkg-lines">
-      <li><span>Voli, prezzi reali</span><b>${eur(x.flights)}</b></li>
-      <li><label><input type="checkbox" data-add="hotel" ${a.hotel?"checked":""}> Hotel <small>${c.rooms} camere doppie, ${cur.nights} notti</small></label><b>${a.hotel?eur(c.hotel):"—"}</b></li>
-      <li><label><input type="checkbox" data-add="car" ${a.car?"checked":""}> Auto <small>${c.cars} auto da 4 posti, ${c.days} giorni</small></label><b>${a.car?eur(c.car):"—"}</b></li>
+      <li><span>${T("flightsReal")}</span><b>${eur(x.flights)}</b></li>
+      <li><label><input type="checkbox" data-add="hotel" ${a.hotel?"checked":""}> ${T("hotelLbl")} <small>${T("hotelSub",c.rooms,cur.nights)}</small></label><b>${a.hotel?eur(c.hotel):"—"}</b></li>
+      <li><label><input type="checkbox" data-add="car" ${a.car?"checked":""}> ${T("carLbl")} <small>${T("carSub",c.cars,c.days)}</small></label><b>${a.car?eur(c.car):"—"}</b></li>
     </ul>
-    <div class="pkg-total"><span>Totale stimato${a.hotel||a.car?"":" (solo voli)"}</span><b>${eur(c.total)}</b></div>
+    <div class="pkg-total"><span>${T("totalEst")}${a.hotel||a.car?"":T("onlyFlights")}</span><b>${eur(c.total)}</b></div>
   </div>`;
 }
 document.addEventListener("click",e=>{
@@ -860,7 +1052,7 @@ document.addEventListener("change",e=>{
   const c=e.target.closest(".pkg [data-add]"); if(!c||!cur) return;
   const box=c.closest(".pkg"), i=+box.dataset.i, k=c.dataset.add; cur.add[i][k]=c.checked; box.innerHTML=pkgHtml(i,cur.list[i]); box.querySelector(`[data-add="${k}"]`).focus();
 });
-function paint(j,grp,N,nights,d1,d2,cap=0,pending=false){
+function paint(j,grp,N,nights,d1,d2,cap=0,pending=false,quiet=false){
   const prev=cur&&cur.list?Object.fromEntries(cur.list.map((x,i)=>[x.r.destination.code,{a:cur.add[i],o:cur.open[i]}])):{}, prevSel=cur&&cur.list&&cur.list[sel]?cur.list[sel].r.destination.code:null;
   const list=(j.results||[]).map(r=>{
     const T=r.travelers||[r.travelerA,r.travelerB];
@@ -871,25 +1063,25 @@ function paint(j,grp,N,nights,d1,d2,cap=0,pending=false){
     const over=cap?T.map((l,k)=>l.price>cap?grp[k].name:null).filter(Boolean):[];
     return {r,T,flights,hEco,hStd,rooms,over};
   }).sort((a,b)=>(a.over.length>0)-(b.over.length>0)||a.flights-b.flights).slice(0,5);
-  if(!list.length){ $("lout").innerHTML='<p class="lnote">Nessuna meta con voli per tutti i gruppi in quelle date. Prova a cambiare le date.</p>'; return; }
+  if(!list.length){ $("lout").innerHTML=`<p class="lnote">${T("noDest")}</p>`; return; }
   const best=list[0].flights, maxP=Math.max(...list.flatMap(x=>x.T.map(l=>l.price)));
-  cur={list,grp,N,nights,cap,add:list.map(x=>(prev[x.r.destination.code]||{}).a||{tier:"eco",hotel:true,car:false}),open:list.map(x=>!!(prev[x.r.destination.code]||{}).o)}; const ps=list.findIndex(x=>x.r.destination.code===prevSel); sel=ps>=0?ps:0; worldMode=false;
+  cur={list,grp,N,nights,cap,d1,d2,add:list.map(x=>(prev[x.r.destination.code]||{}).a||{tier:"eco",hotel:true,car:false}),open:list.map(x=>!!(prev[x.r.destination.code]||{}).o)}; const ps=list.findIndex(x=>x.r.destination.code===prevSel); sel=ps>=0?ps:0; worldMode=false;
   const within=list.filter(x=>!x.over.length).length;
-  $("lout").innerHTML=`<div class="sharebar"><span>${list.length} mete confrontate${cap?`, ${within} entro il tetto di ${eur(cap)} a persona`:""}${pending?" · sto cercando altre città…":""}</span><span class="sbtns"><button type="button" class="cta ghost sm" data-ai>Spiegami la scelta</button><button type="button" class="cta ghost sm" data-copy>Copia link del report</button></span></div><div class="ai" id="lai" aria-live="polite" hidden></div>`+list.map((x,i)=>{
+  $("lout").innerHTML=`<div class="sharebar"><span>${T("compared",list.length)}${cap?T("within",within,eur(cap)):""}${pending?T("pendingTxt"):""}</span><span class="sbtns"><button type="button" class="cta ghost sm" data-ai>${T("ai")}</button><button type="button" class="cta ghost sm" data-copy>${T("copy")}</button></span></div><div class="ai" id="lai" aria-live="polite" hidden></div>`+list.map((x,i)=>{
     const d=x.r.destination;
-    const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span>${cap&&cap<maxP?`<span class="cap" style="left:${cap/maxP*100}%"></span>`:""}</span><span>${eur(l.price)} a testa${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
+    const bars=x.T.map((l,k)=>`<div class="bar bl"><span>${esc(grp[k].name)}</span><span class="track"><span class="fill" style="width:${Math.min(100,l.price/maxP*100)}%;background:${COL[k]}"></span>${cap&&cap<maxP?`<span class="cap" style="left:${cap/maxP*100}%"></span>`:""}</span><span>${T("gp",eur(l.price))}${l.airline?` · ${esc(l.airline)}`:""}</span></div>`).join("");
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
-    const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">Volo da ${esc(grp[k].name)}<span class="sr"> (si apre in una nuova scheda)</span></a>`:"").join("");
-    const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:"it"});
-    return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(d.city)}</b><span class="tot">${eur(x.flights)} <small>voli per ${N} persone · ${eur(x.flights/N)} a testa</small></span></div>
+    const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">${T("flightFrom",esc(grp[k].name))}<span class="sr">${T("newTab")}</span></a>`:"").join("");
+    const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:{en:"en-gb",it:"it",fr:"fr"}[lang]});
+    return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(dn(d))}</b><span class="tot">${eur(x.flights)} <small>${T("tot",N,eur(x.flights/N))}</small></span></div>
     <div class="bars">${bars}</div>
-    ${i===0?'<span class="ribbon ok">Voli più economici per il team</span>':`<span class="ribbon">+${eur(x.flights-best)} rispetto alla prima</span>`}
-    ${cap?`<div class="tags">${x.over.length?`<span class="tag no">Sopra il tetto: ${x.over.map(esc).join(", ")}</span>`:`<span class="tag ok">Entro il tetto per tutti</span>`}</div>`:""}
+    ${i===0?`<span class="ribbon ok">${T("ribbonBest")}</span>`:`<span class="ribbon">${T("ribbonMore",eur(x.flights-best))}</span>`}
+    ${cap?`<div class="tags">${x.over.length?`<span class="tag no">${T("overTag",x.over.map(esc).join(", "))}</span>`:`<span class="tag ok">${T("okTag")}</span>`}</div>`:""}
     <div class="pkg" data-i="${i}">${pkgHtml(i,x)}</div>
-    <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">Hotel su Booking<span class="sr"> (si apre in una nuova scheda)</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=it" target="_blank" rel="noopener noreferrer">Auto su Kayak<span class="sr"> (si apre in una nuova scheda)</span></a></div></div>`;
-  }).join("")+`<p class="lnote">I voli sono prezzi reali per persona, andata e ritorno. Hotel e auto sono stime: il prezzo esatto lo vedi su Booking e Kayak con le stesse date.</p>`;
+    <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">${T("hotelLink")}<span class="sr">${T("newTab")}</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=${lang}" target="_blank" rel="noopener noreferrer">${T("carLink")}<span class="sr">${T("newTab")}</span></a></div></div>`;
+  }).join("")+`<p class="lnote">${T("note")}</p>`;
   choose(sel,false);
-  if(!pending||!prevSel){
+  if(!quiet&&(!pending||!prevSel)){
     if(document.documentElement.classList.contains("gl")){const t=matchMedia("(max-width:900px)").matches?$("mapcol"):$("stage"); if(t.getBoundingClientRect().top<0||t.getBoundingClientRect().top>innerHeight*.5) t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});}
     else $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
   }
