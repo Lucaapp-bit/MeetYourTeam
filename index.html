@@ -134,11 +134,11 @@ section.tool{padding-block:8px 72px}
 .opt[data-i]{cursor:pointer}
 .opt[data-i]:hover{background:#fff}
 .opt.top{border-left:10px solid var(--gate);padding-left:20px}
-.ph{position:relative;margin:-44px -24px 0;height:170px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;background:rgba(255,255,255,.05)}
+.ph{position:relative;margin:-44px -24px 0;height:230px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;background:rgba(255,255,255,.05)}
 .ph[hidden]{display:none}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(to top,var(--paper),transparent);pointer-events:none}
-.ph a{position:absolute;left:12px;bottom:8px;z-index:1;font-size:.72rem;color:#fff;opacity:.8;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.ph::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.6);transform:scale(1.1)}
+.ph img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.ph a{position:absolute;left:10px;bottom:8px;z-index:1;font-size:.72rem;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:10px;text-decoration:none}
 .ph a:hover{opacity:1;text-decoration:underline}
 .opt-head{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:baseline}
 .opt-head b{font:800 2.4rem/1 var(--head)}
@@ -276,7 +276,7 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:.9rem;border-top:1px 
   .topr{gap:14px}
   .inc{grid-template-columns:minmax(0,1fr)}
   .opt{padding:44px 16px 18px}
-  .ph{margin:-44px -16px 0;height:140px}
+  .ph{margin:-44px -16px 0;height:190px}
   .opt.top{padding-left:12px}
   .opt.top .ph{margin-left:-12px}
   .pkg{margin:2px -16px -18px}
@@ -898,7 +898,7 @@ function fillPhotos(){
       if(!box.isConnected) return;
       if(!ph){box.hidden=true;return;}
       const im=new Image(); im.alt=""; im.decoding="async";
-      im.onload=()=>{ if(!box.isConnected) return; box.replaceChildren(im); const a=document.createElement("a"); a.href=ph.page; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=T("photoCredit"); box.appendChild(a); };
+      im.onload=()=>{ if(!box.isConnected) return; box.style.setProperty("--bg",`url("${ph.url}")`); box.replaceChildren(im); const a=document.createElement("a"); a.href=ph.page; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=T("photoCredit"); box.appendChild(a); };
       im.onerror=()=>{box.hidden=true;}; im.src=ph.url;
     });
   });
