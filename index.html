@@ -134,6 +134,12 @@ section.tool{padding-block:8px 72px}
 .opt[data-i]{cursor:pointer}
 .opt[data-i]:hover{background:#fff}
 .opt.top{border-left:10px solid var(--gate);padding-left:20px}
+.ph{position:relative;margin:-44px -24px 0;height:170px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;background:rgba(255,255,255,.05)}
+.ph[hidden]{display:none}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(to top,var(--paper),transparent);pointer-events:none}
+.ph a{position:absolute;left:12px;bottom:8px;z-index:1;font-size:.72rem;color:#fff;opacity:.8;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.ph a:hover{opacity:1;text-decoration:underline}
 .opt-head{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:baseline}
 .opt-head b{font:800 2.4rem/1 var(--head)}
 .tot{font:700 2rem/1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -270,7 +276,9 @@ footer{padding-block:20px 40px;color:var(--ink2);font-size:.9rem;border-top:1px 
   .topr{gap:14px}
   .inc{grid-template-columns:minmax(0,1fr)}
   .opt{padding:44px 16px 18px}
+  .ph{margin:-44px -16px 0;height:140px}
   .opt.top{padding-left:12px}
+  .opt.top .ph{margin-left:-12px}
   .pkg{margin:2px -16px -18px}
   .opt.top .pkg{margin-left:-12px}
   .pkg-toggle{padding-inline:16px}
@@ -538,7 +546,7 @@ en:{
  globeAria:"3D globe with departure cities and destinations", mapAria:"World map with departure cities and destinations",
  world:"See the world", zoomIn:"Zoom in", goptsAria:"Compared destinations",
  cityAria:"Departure city or airport", cityPh:"City or airport", countAria:"Number of people", removeAria:"Remove this city", noRes:"No results",
- c1:"Milan", c2:"Istanbul", c3:"London",
+ photoCredit:"Photo: Wikipedia", c1:"Milan", c2:"Istanbul", c3:"London",
  how:"How it works", s1h:"Add your team", s1p:"Departure cities, how many people leave from each, and the trip dates.",
  s2h:"We compare destinations", s2p:"We search real flights for every group to dozens of cities and rank them by total team cost.",
  s3h:"Pick and book", s3p:"See the package with hotel and book flights, hotel and car from ready-made links with your dates.",
@@ -588,7 +596,7 @@ it:{
  globeAria:"Globo 3D con le città di partenza e le mete", mapAria:"Mappa del mondo con le città di partenza e le mete",
  world:"Vedi il mondo", zoomIn:"Avvicina", goptsAria:"Mete confrontate",
  cityAria:"Città o aeroporto di partenza", cityPh:"Città o aeroporto", countAria:"Numero di persone", removeAria:"Togli questa città", noRes:"Nessun risultato",
- c1:"Milano", c2:"Istanbul", c3:"Londra",
+ photoCredit:"Foto: Wikipedia", c1:"Milano", c2:"Istanbul", c3:"Londra",
  how:"Come funziona", s1h:"Indichi il team", s1p:"Le città di partenza, quante persone partono da ognuna e le date del viaggio.",
  s2h:"Confrontiamo le mete", s2p:"Cerchiamo i voli reali per ogni gruppo verso decine di città e le ordiniamo per costo totale del team.",
  s3h:"Scegli e prenoti", s3p:"Vedi il pacchetto con hotel e prenoti volo, hotel e auto dai link già pronti con le tue date.",
@@ -638,7 +646,7 @@ fr:{
  globeAria:"Globe 3D avec les villes de départ et les destinations", mapAria:"Carte du monde avec les villes de départ et les destinations",
  world:"Voir le monde", zoomIn:"Zoom", goptsAria:"Destinations comparées",
  cityAria:"Ville ou aéroport de départ", cityPh:"Ville ou aéroport", countAria:"Nombre de personnes", removeAria:"Retirer cette ville", noRes:"Aucun résultat",
- c1:"Milan", c2:"Istanbul", c3:"London",
+ photoCredit:"Photo : Wikipédia", c1:"Milan", c2:"Istanbul", c3:"London",
  how:"Comment ça marche", s1h:"Indiquez l'équipe", s1p:"Les villes de départ, le nombre de personnes pour chacune et les dates du voyage.",
  s2h:"Nous comparons les destinations", s2p:"Nous cherchons les vols réels de chaque groupe vers des dizaines de villes et les classons selon le coût total de l'équipe.",
  s3h:"Choisissez et réservez", s3p:"Consultez le forfait avec hôtel et réservez vol, hôtel et voiture via des liens prêts à l'emploi avec vos dates.",
@@ -869,6 +877,32 @@ window.addEventListener("resize",()=>paintMap(false));
 setTimeout(()=>paintMap(false),0);
 $("ladd").onclick=()=>addRow();
 const dn=d=>{const c=recByCode(d.code);return c?c.city:d.city;};   // destination name in the current language
+// ---- destination photos: lead image of the city's Wikipedia page, accepted only if the page's coordinates match the destination
+const photos=new Map();
+function ensurePhoto(d){
+  const rec=recByCode(d.code), name=rec?rec.city:d.city, key=lang+"|"+d.code;
+  if(photos.has(key)) return photos.get(key);
+  const pr=fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g,"_"))}`).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||j.type!=="standard"||!j.thumbnail||!j.coordinates||!rec) return null;
+    const dl=(j.coordinates.lat-rec.lat)*111, dg=(j.coordinates.lon-rec.lon)*111*Math.cos(rec.lat*Math.PI/180);
+    if(Math.hypot(dl,dg)>80) return null;
+    const src=j.thumbnail.source; if(/\.svg/i.test(src)) return null;
+    return {url:src.replace(/\/\d+px-/,"/960px-"),page:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||"https://"+lang+".wikipedia.org"};
+  }).catch(()=>null);
+  photos.set(key,pr); return pr;
+}
+function fillPhotos(){
+  document.querySelectorAll("#lout .ph[data-code]").forEach(box=>{
+    const o=cur&&cur.list.find(x=>x.r.destination.code===box.dataset.code); if(!o) return;
+    ensurePhoto(o.r.destination).then(ph=>{
+      if(!box.isConnected) return;
+      if(!ph){box.hidden=true;return;}
+      const im=new Image(); im.alt=""; im.decoding="async";
+      im.onload=()=>{ if(!box.isConnected) return; box.replaceChildren(im); const a=document.createElement("a"); a.href=ph.page; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=T("photoCredit"); box.appendChild(a); };
+      im.onerror=()=>{box.hidden=true;}; im.src=ph.url;
+    });
+  });
+}
 let scanRedraw=null;
 function setLang(l){
   if(l===lang||!LANGS.includes(l)) return;
@@ -1073,14 +1107,14 @@ function paint(j,grp,N,nights,d1,d2,cap=0,pending=false,quiet=false){
     const ds=Math.max(...x.T.map(l=>l.price))-Math.min(...x.T.map(l=>l.price));
     const flightLinks=x.T.map((l,k)=>l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">${T("flightFrom",esc(grp[k].name))}<span class="sr">${T("newTab")}</span></a>`:"").join("");
     const bk=new URLSearchParams({ss:`${d.city}, ${d.country}`,group_adults:String(Math.min(N,30)),no_rooms:String(x.rooms),checkin:d1,checkout:d2,lang:{en:"en-gb",it:"it",fr:"fr"}[lang]});
-    return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="opt-head"><b>${esc(dn(d))}</b><span class="tot">${eur(x.flights)} <small>${T("tot",N,eur(x.flights/N))}</small></span></div>
+    return `<div class="opt${i===0?" top":""}" data-i="${i}"><div class="ph" data-code="${esc(d.code)}" aria-hidden="true"></div><div class="opt-head"><b>${esc(dn(d))}</b><span class="tot">${eur(x.flights)} <small>${T("tot",N,eur(x.flights/N))}</small></span></div>
     <div class="bars">${bars}</div>
     ${i===0?`<span class="ribbon ok">${T("ribbonBest")}</span>`:`<span class="ribbon">${T("ribbonMore",eur(x.flights-best))}</span>`}
     ${cap?`<div class="tags">${x.over.length?`<span class="tag no">${T("overTag",x.over.map(esc).join(", "))}</span>`:`<span class="tag ok">${T("okTag")}</span>`}</div>`:""}
     <div class="pkg" data-i="${i}">${pkgHtml(i,x)}</div>
     <div class="llinks">${flightLinks}<a href="https://www.booking.com/searchresults.html?${bk}" target="_blank" rel="noopener noreferrer">${T("hotelLink")}<span class="sr">${T("newTab")}</span></a><a href="https://www.kayak.com/cars/${esc(d.code)}/${d1}/${d2}?lang=${lang}" target="_blank" rel="noopener noreferrer">${T("carLink")}<span class="sr">${T("newTab")}</span></a></div></div>`;
   }).join("")+`<p class="lnote">${T("note")}</p>`;
-  choose(sel,false);
+  choose(sel,false); fillPhotos();
   if(!quiet&&(!pending||!prevSel)){
     if(document.documentElement.classList.contains("gl")){const t=matchMedia("(max-width:900px)").matches?$("mapcol"):$("stage"); if(t.getBoundingClientRect().top<0||t.getBoundingClientRect().top>innerHeight*.5) t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});}
     else $("lout").scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"});
